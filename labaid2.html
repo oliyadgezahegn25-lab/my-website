@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labaid Trading PLC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #f8fafc; /* Light blue-gray background */
+            color: #334155; /* Darker text for contrast */
+            transition: background-color 0.3s ease-in-out;
+        }
+        .section-padding {
+            padding: 6rem 0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Nav Link Animations */
+        .nav-link {
+            position: relative;
+            padding: 0.6rem 0.9rem;
+            transition: color 0.3s ease-in-out;
+            font-weight: 500;
+            color: #475569;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 3px;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #3b82f6;
+            border-radius: 2px;
+            transition: width 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .nav-link:hover {
+            color: #1e40af;
+        }
+
+        /* Header Shadow on Scroll - CSS for the class */
+        .header-scrolled {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: box-shadow 0.3s ease-in-out;
+        }
+
+        /* Main Background Video Styles */
+        .main-background {
+            position: relative;
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow: hidden;
+            padding-bottom: 5vh;
+        }
+        .background-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: -1;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+        }
+        /* Removed .video-overlay style */
+        .main-background .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+        }
+
+        /* Headline Styling - Plain White Times New Roman */
+        .main-headline {
+            font-family: 'Times New Roman', Times, serif; /* Specifically setting Times New Roman */
+            font-size: 3.5rem;
+            font-weight: 700; /* Adjusted to bold, as Times New Roman 800/900 might not look as distinct */
+            line-height: 1.15;
+            margin-bottom: 1.8rem;
+            text-transform: none;
+            letter-spacing: normal; /* Removed negative letter spacing */
+            color: #FFFFFF; /* Plain white color */
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5); /* Subtle shadow for readability on video */
+            /* Removed all gradient and animation properties */
+        }
+
+        @media (min-width: 768px) {
+            .main-headline {
+                font-size: 5rem;
+                letter-spacing: normal;
+            }
+        }
+
+        /* Image Sizing (for consistency, if not already handled by Tailwind or product-image) */
+        img {
+            width: 200px; /* Default width, can be overridden by other classes */
+            height: 200px; /* Default height, can be overridden by other classes */
+            object-fit: cover; /* Ensures images cover their area without distortion */
+        }
+
+
+        /* Product Image Hover Effect */
+        .product-image {
+            width: 100%; /* Overrides generic img width */
+            height: auto; /* Overrides generic img height */
+            max-height: 550px;
+            object-fit: contain;
+            border-radius: 1rem;
+            box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.15), 0 5px 10px -5px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        }
+        .product-image:hover {
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 20px 30px -8px rgba(0, 0, 0, 0.2), 0 8px 15px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Card styles for About, Products, Gallery items */
+        .card {
+            background-color: #ffffff;
+            border-radius: 1.25rem;
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1), 0 8px 15px -5px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+            transition: all 0.3s ease-in-out;
+            border: 1px solid #e2e8f0;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 10px 20px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Input field styling */
+        input[type="text"],
+        input[type="email"],
+        textarea {
+            border: 1px solid #cbd5e1;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease-in-out;
+        }
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+
+        /* Button styling */
+        .btn-primary {
+            background-color: #3b82f6;
+            color: #ffffff;
+            font-weight: 600;
+            padding: 0.9rem 2.5rem;
+            border-radius: 9999px;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.3);
+        }
+        .btn-primary:hover {
+            background-color: #2563eb;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 30px -8px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Section titles */
+        h2 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #1e40af;
+            margin-bottom: 3rem;
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+        h2::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 0;
+            width: 80px;
+            height: 4px;
+            background-color: #3b82f6;
+            border-radius: 2px;
+            transition: width 0.3s ease-in-out;
+        }
+        h2:hover::after {
+            width: 120px;
+        }
+
+        h3 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2563eb;
+            margin-bottom: 2rem;
+        }
+
+        /* Keyframe animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .animate-fade-in-up {
+            animation: fadeIn 0.9s ease-out forwards;
+            opacity: 0;
+        }
+        .animate-fade-in-scale {
+            animation: fadeInScale 0.8s ease-out forwards;
+            opacity: 0;
+        }
+
+        /* Use Intersection Observer for real scroll animations (JS below) */
+        .hidden-on-load {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .show-on-scroll {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        .delay-400 { animation-delay: 0.4s; }
+        .delay-500 { animation-delay: 0.5s; }
+        .delay-600 { animation-delay: 0.6s; }
+        .delay-700 { animation-delay: 0.7s; }
+        .delay-800 { animation-delay: 0.8s; }
+        .delay-900 { animation-delay: 0.9s; }
+        .delay-1000 { animation-delay: 1.0s; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <header id="main-header" class="bg-white shadow-xl py-5 sticky top-0 z-50">
+        <nav class="container flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <img src="download (8).jpg" alt="Labaid Trading PLC Logo" class="h-14 w-14 rounded-full object-cover shadow-md transition-transform duration-300 hover:scale-105">
+                <a href="#" class="text-3xl font-extrabold text-blue-700 tracking-wide transition-colors duration-300 hover:text-blue-900">LABAID TRADING PLC</a>
+            </div>
+            <ul class="flex space-x-8">
+                <li><a href="#home" class="nav-link">Home</a></li>
+                <li><a href="#about" class="nav-link">About Us</a></li>
+                <li><a href="#products" class="nav-link">Products & Services</a></li>
+                <li><a href="#gallery" class="nav-link">Gallery</a></li>
+                <li><a href="#contact" class="nav-link">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="home" class="main-background text-white text-center py-20 md:py-32">
+        <video autoplay muted loop class="background-video">
+            <source src="download(18).mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="container">
+            <h1 class="main-headline animate-fade-in-up delay-100">Innovating Solutions for a Better Tomorrow</h1>
+            <p class="text-xl md:text-2xl mb-10 animate-fade-in-up delay-300">Your trusted partner in Laboratory, Chemicals, and Medical Supplies in Ethiopia.</p>
+            <a href="#products" class="btn-primary animate-fade-in-up delay-500">Explore Our Solutions</a>
+        </div>
+    </section>
+
+    <section id="about" class="section-padding bg-white card mx-auto my-16 max-w-5xl hidden-on-load">
+        <div class="container">
+            <h2 class="text-4xl font-bold text-center text-blue-700 mb-12">About Us</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="delay-200">
+                    <p class="text-lg leading-relaxed mb-4">
+                        Labaid Trading PLC is a dynamic and forward-thinking company committed to delivering high-quality products and services across the laboratory, chemical, and medical sectors. Established with a vision to contribute to the scientific and healthcare advancements in Ethiopia, we have grown to become a reliable partner for institutions and businesses.
+                    </p>
+                    <p class="text-lg leading-relaxed">
+                        Our core values of integrity, quality, and customer satisfaction drive every aspect of our operations. We continuously strive to expand our portfolio with cutting-edge products and ensure a seamless supply chain, providing unparalleled support to our valued clients.
+                    </p>
+                </div>
+                <div class="flex justify-center delay-400">
+                    <img src="download (8).jpg" alt="Labaid Trading PLC Logo" class="rounded-lg shadow-xl w-full h-auto max-w-md product-image">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="products" class="section-padding bg-gray-50 hidden-on-load">
+        <div class="container">
+            <h2 class="text-4xl font-bold text-center text-blue-700 mb-12">Our Products & Services</h2>
+
+            <div class="mb-20 card delay-100">
+                <h3 class="text-3xl font-semibold text-blue-600 mb-8 text-center">Laboratory Equipment & Solutions</h3>
+                <div class="flex flex-col md:flex-row items-center gap-10">
+                    <div class="md:w-1/2 flex justify-center">
+                        <img src="download (5).jpg" alt="Laboratory Equipment" class="product-image">
+                    </div>
+                    <div class="md:w-1/2">
+                        <p class="text-lg leading-relaxed">
+                            We provide a comprehensive range of cutting-edge laboratory equipment, instruments, and consumables essential for research, diagnostics, and quality control. From advanced microscopes and centrifuges to precision analytical balances and glassware, our products are sourced from world-renowned manufacturers, ensuring accuracy, durability, and compliance with international standards. We empower scientific discovery and innovation.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-20 card delay-200">
+                <h3 class="text-3xl font-semibold text-blue-600 mb-8 text-center">High-Quality Chemicals & Reagents</h3>
+                <div class="flex flex-col md:flex-row-reverse items-center gap-10">
+                    <div class="md:w-1/2 flex justify-center">
+                        <img src="download (6).jpg" alt="Chemicals" class="product-image">
+                    </div>
+                    <div class="md:w-1/2">
+                        <p class="text-lg leading-relaxed">
+                            Labaid Trading PLC supplies a wide array of high-grade chemicals for industrial, research, and educational purposes. Our inventory includes reagents, solvents, acids, bases, and various chemical compounds vital for manufacturing, educational, and research sectors. We are committed to providing safe, high-quality chemicals that meet stringent industry specifications.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-16 card delay-300">
+                <h3 class="text-3xl font-semibold text-blue-600 mb-8 text-center">Essential Medical Supplies & Devices</h3>
+                <div class="flex flex-col md:flex-row items-center gap-10">
+                    <div class="md:w-1/2 flex justify-center">
+                        <img src="download (7).jpg" alt="Medicals" class="product-image">
+                    </div>
+                    <div class="md:w-1/2">
+                        <p class="text-lg leading-relaxed">
+                            We are dedicated to supporting the healthcare industry by supplying a wide range of essential medical equipment, devices, and consumables. Our product line encompasses diagnostic instruments, surgical tools, patient monitoring systems, disposables, and personal protective equipment (PPE). We ensure that our medical supplies are of the highest quality, contributing to effective patient care and safety.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="gallery" class="section-padding bg-white card mx-auto my-16 max-w-5xl hidden-on-load">
+        <div class="container">
+            <h2 class="text-4xl font-bold text-center text-blue-700 mb-12">Gallery</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <div class="bg-gray-100 rounded-lg shadow-md overflow-hidden transform hover:scale-105 transition-transform duration-300 hidden-on-load delay-100">
+                    <img src="dwnload(11).jpg" alt="Gallery Image 1" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-110">
+                    <p class="p-4 text-center font-medium text-blue-800">Modern Lab Setup</p>
+                </div>
+                <div class="bg-gray-100 rounded-lg shadow-md overflow-hidden transform hover:scale-105 transition-transform duration-300 hidden-on-load delay-200">
+                    <img src="dwnload(12).jpg" alt="Gallery Image 2" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-110">
+                    <p class="p-4 text-center font-medium text-blue-800">Chemical Storage</p>
+                </div>
+                <div class="bg-gray-100 rounded-lg shadow-md overflow-hidden transform hover:scale-105 transition-transform duration-300 hidden-on-load delay-300">
+                    <img src="dwnload(13).jpg" alt="Gallery Image 3" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-110">
+                    <p class="p-4 text-center font-medium text-blue-800">Medical Supplies</p>
+                </div>
+                <div class="bg-gray-100 rounded-lg shadow-md overflow-hidden transform hover:scale-105 transition-transform duration-300 hidden-on-load delay-400">
+                    <img src="dwnload(14).jpg" alt="Gallery Image 4" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-110">
+                    <p class="p-4 text-center font-medium text-blue-800">R&D Facility</p>
+                </div>
+                <div class="bg-gray-100 rounded-lg shadow-md overflow-hidden transform hover:scale-105 transition-transform duration-300 hidden-on-load delay-500">
+                    <img src="dwnload(15).jpg" alt="Gallery Image 5" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-110">
+                    <p class="p-4 text-center font-medium text-blue-800">Quality Control</p>
+                </div>
+                <div class="bg-gray-100 rounded-lg shadow-md overflow-hidden transform hover:scale-105 transition-transform duration-300 hidden-on-load delay-600">
+                    <img src="dwnload(16).jpg" alt="Gallery Image 6" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-110">
+                    <p class="p-4 text-center font-medium text-blue-800">Healthcare Support</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="section-padding bg-gray-50 hidden-on-load">
+        <div class="container">
+            <h2 class="text-4xl font-bold text-center text-blue-700 mb-12">Get in Touch</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="delay-200">
+                    <p class="text-lg leading-relaxed mb-6">
+                        We are always ready to assist you with your inquiries and provide tailored solutions. Reach out to us through the contact details below or send us a message.
+                    </p>
+                    <ul class="text-lg space-y-4">
+                        <li class="flex items-center animate-fade-in-up delay-400"><span class="font-bold mr-2 text-blue-600">Address:</span> [Your Company Address Here], Addis Ababa, Ethiopia</li>
+                        <li class="flex items-center animate-fade-in-up delay-500"><span class="font-bold mr-2 text-blue-600">Phone:</span> +251 9XX XXX XXXX</li>
+                        <li class="flex items-center animate-fade-in-up delay-600"><span class="font-bold mr-2 text-blue-600">Email:</span> info@labaidtrading.com</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-8 rounded-xl shadow-xl delay-400">
+                    <form>
+                        <div class="mb-5 animate-fade-in-up delay-700">
+                            <label for="name" class="block text-gray-700 text-sm font-bold mb-2">Name:</label>
+                            <input type="text" id="name" name="name" class="shadow-sm appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Your Full Name">
+                        </div>
+                        <div class="mb-5 animate-fade-in-up delay-800">
+                            <label for="email" class="block text-gray-700 text-sm font-bold mb-2">Email:</label>
+                            <input type="email" id="email" name="email" class="shadow-sm appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="your.email@example.com">
+                        </div>
+                        <div class="mb-6 animate-fade-in-up delay-900">
+                            <label for="message" class="block text-gray-700 text-sm font-bold mb-2">Message:</label>
+                            <textarea id="message" name="message" rows="6" class="shadow-sm appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Tell us about your needs..."></textarea>
+                        </div>
+                        <div class="flex items-center justify-center animate-fade-in-up delay-1000">
+                            <button type="submit" class="btn-primary">Send Message</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-gray-900 text-white py-8 hidden-on-load">
+        <div class="container text-center">
+            <p class="text-sm animate-fade-in-up delay-100">&copy; 2023 Labaid Trading PLC. All rights reserved.</p>
+            <p class="text-xs mt-2 animate-fade-in-up delay-200">
+                Innovating for a healthier and more advanced future. | Powered by **Oliyad Gez**
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // JavaScript for scroll-triggered animations and header shadow
+        document.addEventListener("DOMContentLoaded", () => {
+            const sections = document.querySelectorAll(".hidden-on-load");
+            const header = document.getElementById("main-header");
+
+            const observerOptions = {
+                root: null, // viewport
+                rootMargin: "0px",
+                threshold: 0.1 // Trigger when 10% of the section is visible
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("show-on-scroll");
+                        let animatedChildren = [];
+                        if (entry.target.classList.contains('card')) {
+                            // Target specific elements within cards
+                            animatedChildren = entry.target.querySelectorAll('p, h3, img, .product-image, .btn-primary, input, textarea');
+                        } else {
+                            // Target direct children for main sections
+                            animatedChildren = entry.target.querySelectorAll('h2, .delay-100, .delay-200, .delay-300, .delay-400, .delay-500, .delay-600, .delay-700, .delay-800, .delay-900, .delay-1000');
+                        }
+
+                        animatedChildren.forEach((child, index) => {
+                            // Only apply if it doesn't already have an animation class
+                            if (!child.classList.contains('animate-fade-in-up') && !child.classList.contains('animate-fade-in-scale')) {
+                                child.style.animationDelay = `${(index * 150) + 100}ms`; // Stagger delay, start a bit later
+                                child.classList.add('animate-fade-in-up');
+                            }
+                        });
+                        observer.unobserve(entry.target); // Stop observing once animated
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+
+            // Header shadow on scroll
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) { // Add shadow after scrolling 50px
+                    header.classList.add('header-scrolled');
+                } else {
+                    header.classList.remove('header-scrolled');
+                }
+            });
+
+            // Smooth scroll for nav links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

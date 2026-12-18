@@ -18,7 +18,7 @@
  <details id="help" class="panel"><summary>⌄ Controls & help</summary><div class="inside"><b>Move:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows<br><b>Interact:</b> <kbd>E</kbd> car · <kbd>F</kbd> horse<br><b>Jump:</b> <kbd>Space</kbd> (horse / on foot)<br><b>Boost / drift:</b> <kbd>Shift</kbd><br><b>Camera:</b> <kbd>C</kbd> cycle Chase / Free Orbit / Bird's-Eye · drag mouse / wheel zoom · <kbd>Q</kbd> yaw · <kbd>PgUp/PgDn</kbd> tilt<br><b>Movement:</b> WASD / arrows move relative to character heading<br><b>Parkour:</b> sprint + <kbd>Space</kbd> near ledges · <kbd>G</kbd> sync viewpoint<br><b>Eagle Sense:</b> <kbd>V</kbd> or <kbd>Tab</kbd> · <b>Courier:</b> <kbd>T</kbd><br><b>Radio:</b> <kbd>N</kbd> · <b>Radar:</b> <kbd>X</kbd> · <b>Photo:</b> <kbd>P</kbd><br><b>Reset:</b> button or <kbd>R</kbd><br>Collect glowing orbs around the map.</div></details>
 </div>
 <div id="mobile"><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button><button id="mobileAct">E / F</button></div>
-<div id="intro"><div class="card"><div class="pill">THREE-DIMENSIONAL OPEN WORLD</div><h1>NEW YORK<br><span style="color:#73e9bc">WILDS</span></h1><p>Explore a living low-poly world. Cruise through the city, ride into the forest, and discover the waterfall hidden beyond the cliffs.</p><p class="muted">WASD to move · E to drive · F to ride · collect all 12 glowing orbs</p><button id="start">ENTER THE WORLD</button></div></div>
+<div id="intro"><div class="card"><div class="pill">THREE-DIMENSIONAL OPEN WORLD</div><h1>NEW YORK<br><span style="color:#73e9bc">WILDS</span></h1><p>Explore a living low-poly world. Cruise through the city, ride into the forest, and discover the waterfall hidden beyond the cliffs.</p><p class="muted">WASD to move · E to drive · F to ride · collect all 12 glowing orbs</p><button id="start" type="button" onclick="window.__nycStartRequested=true;document.getElementById('intro').style.display='none'">ENTER THE WORLD</button></div></div>
 <div id="error"><div class="card"><h2>3D graphics unavailable</h2><p>Your browser could not start WebGL. Try enabling hardware acceleration or opening this page in an updated Chrome or Edge browser.</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -168,7 +168,8 @@ function tick(){
  if(engineGain&&audioCtx){engineGain.gain.setTargetAtTime(mode==='car'&&!muted?(.012+Math.min(.05,Math.abs(speed)*.0018)):0,audioCtx.currentTime,.12);engineOsc.frequency.setTargetAtTime(38+Math.abs(speed)*7+(key('shift')?25:0),audioCtx.currentTime,.1);if(waterNoise)waterNoise.gain.gain.setTargetAtTime(muted?0:.014,audioCtx.currentTime,.5)}
  renderer.render(scene,camera)
 }
-$('start').addEventListener('click',()=>{$('intro').style.display='none';started=true;setupAudio();say('Explore freely — find the glowing orbs!')});
+function startGame(){if(started)return;$('intro').style.display='none';started=true;setupAudio();say('Explore freely — find the glowing orbs!')}
+$('start').addEventListener('click',startGame);
 window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(e.repeat)return;if(k==='e')interact('car');if(k==='f')interact('horse');if(k==='r')reset();if(k==='q')camYaw-=.18;if(k==='arrowleft'&&e.altKey)camYaw-=.12;if(k==='arrowright'&&e.altKey)camYaw+=.12;if(k==='pageup')camPitch=clamp(camPitch+.12,-.05,1.32);if(k==='pagedown')camPitch=clamp(camPitch-.12,-.05,1.32);if(k==='c'){cameraMode=cameraMode==='Chase'?'Free Orbit':cameraMode==='Free Orbit'?'Bird\'s-Eye':'Chase';say('Camera · '+cameraMode);if(cameraMode==='Free Orbit')camYaw=heading}if(k==='n')cycleRadio();if(k==='h'||k==='p')togglePhotoMode();if(k==='v'||k==='tab'){e.preventDefault();pulseSense()}if(k==='g')synchronizeViewpoint();if(k==='x')toggleRadar();if(k==='t'&&!activity?.active)startCourier();if(k==='escape'&&photoMode)togglePhotoMode()});
 window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let lastHoof=0;let dragging=false,lastX=0,lastY=0;rendererDom();
@@ -178,6 +179,6 @@ $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'♫ Sound: Off'
 $('reset').onclick=reset;$('weather').onclick=()=>setWeather(({Clear:'Golden Hour','Golden Hour':'Mist',Mist:'Rain',Rain:'Clear'})[weather]);$('photo').onclick=()=>{hideHud=!hideHud;$('hud').classList.toggle('hidden',hideHud);say(hideHud?'Photo mode — HUD hidden':'HUD restored')};$('horn').onclick=horn;$('photo').onclick=togglePhotoMode;$('quality').onclick=cycleQuality;$('saveReset').onclick=resetSave;
 document.querySelectorAll('#mobile [data-k]').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
 $('mobileAct').onclick=()=>{if(mode==='car')interact('car');else if(mode==='horse')interact('horse');else if(near==='car')interact('car');else if(near==='horse')interact('horse')};
-init();window.addEventListener('beforeunload',saveGame);
+init();if(window.__nycStartRequested)startGame();window.addEventListener('beforeunload',saveGame);
 </script>
 </body></html>

@@ -46,7 +46,7 @@ function makeBuilding(x,z,w,d,h,color){
  box(-.48,1.25,d/2+.17,.88,2.25,.08,glass,g);box(.48,1.25,d/2+.17,.88,2.25,.08,glass,g);
  for(const xh of [-.12,.12])cylinder(xh,1.25,d/2+.24,.035,.035,.12,mat('#d6b76c',.25,.8),g,8);
  box(0,.12,d/2+.85,3.2,.24,1.25,mat('#9a9c98'),g);box(0,.26,d/2+.55,2.7,.12,.5,mat('#c7c8c0'),g);
- const b={name:(Math.abs(x+z)%2<1?'RESIDENTIAL APARTMENT':'NEIGHBORHOOD SHOP'),x,z,w,d,h,group:g,interior:inside,kind:(Math.abs(x+z)%2<1?'residential':'shop'),doorPos:new THREE.Vector3(x,0,z+d/2+1.2),insidePos:new THREE.Vector3(x,0,z+d/2-1.8),outsidePos:new THREE.Vector3(x,0,z+d/2+3.1),furnitureRects:[]};
+ const b={name:(Math.abs(x+z)%2<1?'RESIDENTIAL APARTMENT':'NEIGHBORHOOD SHOP'),x,z,w,d,h,group:g,interior:inside,kind:(Math.abs(x+z)%2<1?'residential':'shop'),doorPos:new THREE.Vector3(x,0,z+d/2+1.2),insidePos:new THREE.Vector3(x,0,z),outsidePos:new THREE.Vector3(x,0,z+d/2+3.1),furnitureRects:[]};
  civicBuildings.push(b);obstacles.push({x,z:z-d/2,hx:w/2,hz:.28},{x:x-w/2,z,hx:.28,hz:d/2},{x:x+w/2,z,hx:.28,hz:d/2},{x:x-w/4,z:z+d/2,hx:w/4-.45,hz:.2},{x:x+w/4,z:z+d/2,hx:w/4-.45,hz:.2});
  addInteriorFurniture(b);box(0,3.05,d/2+.22,2.4,.42,.12,mat('#243f53'),g);return g;
 }
@@ -101,7 +101,7 @@ function addInteriorFurniture(b){
   addRect(-2.4,-2.8,1.9,.7);addRect(0,-.4,.9,.7);addRect(2.8,.1,1.4,.9);addRect(-3.8,3.5,1.8,1.2);addRect(5.1,1.2,.55,.55);
  }
  f(0,1.35,5.05,1.5,2.5,.14,mat('#426878'));f(0,2.95,5.05,.85,.3,.1,mat('#c7353e'));f(0,2.95,5.12,.12,.5,.08,mat('#f6eee0'));
- b.exitPos=new THREE.Vector3(b.x,0,b.z+(b.d||11)/2-1.7);b.furnitureRects=rects;
+ b.exitPos=new THREE.Vector3(b.x,0,b.z+5.05*fit);b.furnitureRects=rects;
 }
 function showInterior(b,inside){
  b.group.visible=!inside;b.interior.visible=inside;
@@ -118,7 +118,7 @@ function buildCivicBuilding(name,x,z,color,kind){
  box(0,6.9,6.65,7.2,1.15,.18,mat('#e9e6d8'),g);box(0,6.9,6.77,5.8,.16,.06,mat('#254c62'),g);if(kind==='hospital'){box(0,6.9,6.84,.32,.85,.08,mat('#b52f36'),g);box(0,6.9,6.85,.85,.32,.08,mat('#b52f36'),g)}else if(kind==='clinic'){box(0,6.9,6.84,.22,.62,.08,mat('#b52f36'),g);box(0,6.9,6.85,.62,.22,.08,mat('#b52f36'),g)}
  if(kind==='hospital'||kind==='clinic'){box(-3,.65,-2,4.2,.18,2.2,mat('#dce6e5'),inside);box(3,.65,-2,3.8,.18,2,mat('#dce6e5'),inside);for(let i=0;i<3;i++){box(-4+i*4,.8,2,.75,.9,.75,mat('#6b8992'),inside);box(-4+i*4,1.3,2,.9,.12,.9,mat('#d6e2df'),inside)}}
  else{for(let i=0;i<3;i++){box(-4+i*4,.65,-2,2.5,.22,1.1,mat('#a9784c'),inside);box(-4+i*4,1.1,-2,.18,.8,.9,mat('#d2b78d'),inside)}for(let i=0;i<4;i++)box(-4.5+i*3,.55,2,1.8,.8,.16,mat('#a9784c'),inside)}
- const info={name,x,z,w:15,d:13,h:8,group:g,interior:inside,insidePos:new THREE.Vector3(x,0,z+1.8),outsidePos:new THREE.Vector3(x,0,z+9),doorPos:new THREE.Vector3(x,0,z+8),kind,furnitureRects:[]};civicBuildings.push(info);inside.visible=false;
+ const info={name,x,z,w:15,d:13,h:8,group:g,interior:inside,insidePos:new THREE.Vector3(x,0,z+.5),outsidePos:new THREE.Vector3(x,0,z+9),doorPos:new THREE.Vector3(x,0,z+8),kind,furnitureRects:[]};civicBuildings.push(info);inside.visible=false;
  obstacles.push({x,z:z-6.2,hx:7.6,hz:.55},{x:x-7.1,z,hx:.55,hz:6.5},{x:x+7.1,z,hx:.55,hz:6.5},{x:x-5.3,z:z+6.2,hx:2.35,hz:.55},{x:x+5.3,z:z+6.2,hx:2.35,hz:.55});addInteriorFurniture(info);
 }
 function createCivicDistrict(){buildCivicBuilding('METRO GENERAL HOSPITAL',-33,62,'#d8d9d0','hospital');buildCivicBuilding('EASTSIDE COMMUNITY CLINIC',-33,88,'#d7cbb5','clinic');buildCivicBuilding('RIVERSIDE PUBLIC SCHOOL',-33,114,'#c8b69a','school')}

@@ -20,6 +20,7 @@
 <div id="mobile"><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button><button id="mobileAct">E / F</button></div>
 <div id="intro"><div class="card"><div class="pill">THREE-DIMENSIONAL OPEN WORLD</div><h1>NEW YORK<br><span style="color:#73e9bc">WILDS</span></h1><p>Explore a living low-poly world. Cruise through the city, ride into the forest, and discover the waterfall hidden beyond the cliffs.</p><p class="muted">WASD to move · E to drive · F to ride · collect all 12 glowing orbs</p><button id="start" type="button" onclick="window.__nycStartRequested=true">ENTER THE WORLD</button></div></div>
 <div id="error"><div class="card"><h2>3D graphics unavailable</h2><p>Your browser could not start WebGL. Try enabling hardware acceleration or opening this page in an updated Chrome or Edge browser.</p></div></div>
+<div id="debug" style="position:fixed;left:12px;bottom:12px;z-index:20;background:#071421e8;color:#fff;padding:8px 10px;border-radius:8px;font:12px monospace;max-width:95vw;pointer-events:none">3D diagnostics starting…</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a);
@@ -169,7 +170,7 @@ function tick(){
  const spray=scene.userData.spray;if(spray){const a=spray.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)+dt*(.7+((i%5)*.12));if(y>5)y=.2;a.setY(i,y)}a.needsUpdate=true}
  if(mode==='horse'&&Math.abs(speed)>3&&clock.elapsedTime-lastHoof>.34){chirp(105,.08);lastHoof=clock.elapsedTime}
  if(engineGain&&audioCtx){engineGain.gain.setTargetAtTime(mode==='car'&&!muted?(.012+Math.min(.05,Math.abs(speed)*.0018)):0,audioCtx.currentTime,.12);engineOsc.frequency.setTargetAtTime(38+Math.abs(speed)*7+(key('shift')?25:0),audioCtx.currentTime,.1);if(waterNoise)waterNoise.gain.gain.setTargetAtTime(muted?0:.014,audioCtx.currentTime,.5)}
- renderer.render(scene,camera)
+ renderer.render(scene,camera);$('debug').textContent='3D DEBUG · objects '+scene.children.length+' · draw calls '+renderer.info.render.calls+' · triangles '+renderer.info.render.triangles+' · camera '+camera.position.toArray().map(v=>v.toFixed(1)).join(',')+' · player '+player.position.toArray().map(v=>v.toFixed(1)).join(',')
 }
 function startGame(){if(started)return;$('intro').style.display='none';started=true;setupAudio();say('Explore freely — find the glowing orbs!')}
 $('start').addEventListener('click',startGame);
@@ -182,6 +183,6 @@ $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'♫ Sound: Off'
 $('reset').onclick=reset;$('weather').onclick=()=>setWeather(({Clear:'Golden Hour','Golden Hour':'Mist',Mist:'Rain',Rain:'Clear'})[weather]);$('photo').onclick=()=>{hideHud=!hideHud;$('hud').classList.toggle('hidden',hideHud);say(hideHud?'Photo mode — HUD hidden':'HUD restored')};$('horn').onclick=horn;$('photo').onclick=togglePhotoMode;$('quality').onclick=cycleQuality;$('saveReset').onclick=resetSave;
 document.querySelectorAll('#mobile [data-k]').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
 $('mobileAct').onclick=()=>{if(mode==='car')interact('car');else if(mode==='horse')interact('horse');else if(near==='car')interact('car');else if(near==='horse')interact('horse')};
-init();if(window.__nycStartRequested)startGame();window.addEventListener('beforeunload',saveGame);
+window.addEventListener('error',e=>{$('debug').textContent='JAVASCRIPT ERROR · '+e.message+' · '+(e.filename||'')+':'+(e.lineno||'')});window.addEventListener('unhandledrejection',e=>{$('debug').textContent='MODULE ERROR · '+String(e.reason)});init();if(window.__nycStartRequested)startGame();window.addEventListener('beforeunload',saveGame);
 </script>
 </body></html>

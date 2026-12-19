@@ -73,8 +73,8 @@ function animateHumanoid(rig,phase,amount=1){if(!rig)return;const a=Math.min(1,M
 
 
 function addInteriorFurniture(b){
- const p=b.interior,wood=mat('#805638'),wood2=mat('#a4774d'),fabric=mat('#647b85'),dark=mat('#283744'),white=mat('#e5e2d7'),metal=mat('#9ba7aa',.35,.7),rects=[];
- const addRect=(x,z,hx,hz)=>rects.push({x:b.x+x,z:b.z+z,hx,hz}),f=(x,y,z,sx,sy,sz,m)=>box(x,y,z,sx,sy,sz,m,p);
+ const p=b.interior,fit=Math.min(1,(b.w||13)/13,(b.d||11)/11),wood=mat('#805638'),wood2=mat('#a4774d'),fabric=mat('#647b85'),dark=mat('#283744'),white=mat('#e5e2d7'),metal=mat('#9ba7aa',.35,.7),rects=[];p.scale.set(fit,1,fit);
+ const addRect=(x,z,hx,hz)=>rects.push({x:b.x+x*fit,z:b.z+z*fit,hx:hx*fit,hz:hz*fit}),f=(x,y,z,sx,sy,sz,m)=>box(x,y,z,sx,sy,sz,m,p);
  f(0,.08,0,13,.16,11,mat('#c9c0ae'));f(0,5.3,-5.35,13,.18,.18,white);f(-6.4,2.7,0,.18,5.4,11,white);f(6.4,2.7,0,.18,5.4,11,white);
  const rug=mesh(new THREE.PlaneGeometry(4.5,3),mat('#8c5550'),0,.18,-1,p);rug.rotation.x=-Math.PI/2;
  if(b.kind==='hospital'||b.kind==='clinic'){
@@ -100,7 +100,8 @@ function addInteriorFurniture(b){
   for(const [x,z] of [[-2,-2],[4,-2],[-4,4],[4,4]]){const l=new THREE.PointLight('#ffdfa5',.55,9);l.position.set(x,3.7,z);p.add(l)}
   addRect(-2.4,-2.8,1.9,.7);addRect(0,-.4,.9,.7);addRect(2.8,.1,1.4,.9);addRect(-3.8,3.5,1.8,1.2);addRect(5.1,1.2,.55,.55);
  }
- b.furnitureRects=rects;
+ f(0,1.35,5.05,1.5,2.5,.14,mat('#426878'));f(0,2.95,5.05,.85,.3,.1,mat('#c7353e'));f(0,2.95,5.12,.12,.5,.08,mat('#f6eee0'));
+ b.exitPos=new THREE.Vector3(b.x,0,b.z+(b.d||11)/2-1.7);b.furnitureRects=rects;
 }
 function showInterior(b,inside){
  b.group.visible=!inside;b.interior.visible=inside;
@@ -122,7 +123,7 @@ function buildCivicBuilding(name,x,z,color,kind){
 }
 function createCivicDistrict(){buildCivicBuilding('METRO GENERAL HOSPITAL',-33,62,'#d8d9d0','hospital');buildCivicBuilding('EASTSIDE COMMUNITY CLINIC',-33,88,'#d7cbb5','clinic');buildCivicBuilding('RIVERSIDE PUBLIC SCHOOL',-33,114,'#c8b69a','school')}
 function nearestCivic(){if(interiorState)return interiorState;let best=null,d=5.0;for(const b of civicBuildings){const dp=b.doorPos||new THREE.Vector3(b.x,0,b.z+8),q=Math.hypot(player.position.x-dp.x,player.position.z-dp.z);if(q<d){d=q;best=b}}return best}
-function useCivicDoor(){if(mode!=='foot')return;if(interiorState){showInterior(interiorState,false);mountCooldown=.4;return}const b=nearestCivic();if(!b)return;showInterior(b,true);mountCooldown=.4}
+function useCivicDoor(){if(mode!=='foot')return;if(interiorState){if(interiorState.exitPos&&player.position.distanceTo(interiorState.exitPos)>3.2){osd('Find the EXIT door to leave this building');return}showInterior(interiorState,false);mountCooldown=.4;return}const b=nearestCivic();if(!b)return;showInterior(b,true);mountCooldown=.4}
 function makePedestrian(x,z,color='#4b8da0',police=false){const g=group(x,0,z),skins=['#edc29c','#bd8969','#986449','#704b3a','#d9a47e'];const rig=makeHumanoidRig(g,{shirt:color,pants:police?'#172c45':['#303d4b','#4b5055','#27384b'][Math.floor(rand(0,3))],skin:skins[Math.floor(rand(0,skins.length))],police,style:Math.floor(rand(0,4))});return {mesh:g,rig,legs:rig.legs.map(l=>l.upper),phase:rand(0,6),speed:rand(.7,1.25),target:new THREE.Vector3(x+rand(-12,12),0,z+rand(-12,12)),police,react:0,kind:'walker'}}
 function createPedestrians(){const palette=['#c36e50','#497f9d','#d2a34f','#638c69','#8b719e','#d0d4d2'];for(let i=0;i<28;i++)pedestrians.push(makePedestrian(rand(-49,-18),rand(24,119),palette[i%palette.length]));for(let i=0;i<10;i++)pedestrians.push(makePedestrian(i%2?-16:17,rand(-38,48),palette[i%palette.length]))}
 function createPolice(){for(let i=0;i<3;i++){const p=makePedestrian(-22+i*8,24+i*18,'#203c5b',true);p.patrol=[new THREE.Vector3(-22+i*8,0,24+i*18),new THREE.Vector3(-18+i*8,0,52+i*15),new THREE.Vector3(-28+i*8,0,78+i*10)];p.patrolIndex=0;p.dispatch=null;policeUnits.push(p)}}
@@ -294,7 +295,7 @@ function tick(){
  if(mode==='foot'||mode==='horse'){jumpV-=18*dt;actor.position.y+=jumpV*dt;const floor=sampleGround(actor.position.x,actor.position.z);if(actor.position.y<floor){if(jumpV< -3)shake=Math.max(shake,.12);actor.position.y=floor;jumpV=0}if(mode==='foot')actor.rotation.y=heading;else actor.rotation.y=heading+Math.PI}
  if(!interiorState){actor.position.x=clamp(actor.position.x,-MAP_LIMIT,MAP_LIMIT);actor.position.z=clamp(actor.position.z,-MAP_LIMIT,MAP_LIMIT)}discoverZone(actor.position);updateDoorRadar();updateWorldActors(dt,actor);traffic.forEach(t=>{t.mesh.position.z+=t.dir*t.speed*dt;if(t.mesh.position.z>120)t.mesh.position.z=-120;if(t.mesh.position.z< -120)t.mesh.position.z=120});birds.forEach(b=>{b.phase+=dt;b.mesh.position.x+=Math.sin(b.phase)*dt*1.5;b.mesh.position.y=16+Math.sin(b.phase*1.8)*2;b.mesh.position.z+=Math.cos(b.phase)*dt});fireflies.forEach(f=>{f.flame.scale.y=.8+Math.sin(clock.elapsedTime*8+f.phase)*.25;f.light.intensity=1.5+Math.sin(clock.elapsedTime*7+f.phase)*.5});if(rain){const a=rain.geometry.attributes.position;for(let i=0;i<a.count;i++){a.setY(i,a.getY(i)-(weather==='Rain'?28:1.5)*dt);if(a.getY(i)<0){a.setY(i,40);a.setX(i,actor.position.x+rand(-55,55));a.setZ(i,actor.position.z+rand(-55,55))}}a.needsUpdate=true}
  if(mode==='car'){for(const t of traffic){if(Math.hypot(car.position.x-t.mesh.position.x,car.position.z-t.mesh.position.z)<2.8){triggerCrash(car.position,forward(),t);t.speed=0;t.mesh.position.z+=t.dir*5;break}}}const p=pos();orbMeshes.forEach((o,i)=>{if(o.userData.collected)return;o.rotation.y+=dt*1.5;o.position.y=2+Math.sin(clock.elapsedTime*2+i)*.22;o.userData.glow.position.y=o.position.y;if(p.distanceTo(o.position)<2.4){o.userData.collected=true;scene.remove(o);scene.remove(o.userData.glow);coins++;score+=50;$('coins').textContent=coins+' / 12';chirp(780+i*35);say('Orb collected! +50');saveGame()}})
- const n=nearest();near=n;let prompt='';if(mode==='foot'&&n==='door')prompt=interiorState?'[E] Exit building':'[E] Press E to Enter · '+(nearestCivic()?.name||'building');else if(mode==='foot'&&n==='car')prompt='[E] Drive';else if(mode==='foot'&&n==='horse')prompt='[F] Ride';else if(mode==='car')prompt='[E] Exit vehicle';else if(mode==='horse')prompt='[F] Dismount';$('prompt').textContent=prompt;$('prompt').classList.toggle('show',!!prompt);
+ const n=nearest();near=n;let prompt='';if(mode==='foot'&&n==='door')prompt=interiorState?(interiorState.exitPos&&player.position.distanceTo(interiorState.exitPos)>3.2?'Find the EXIT door':'[E] Exit building'):'[E] Press E to Enter · '+(nearestCivic()?.name||'building');else if(mode==='foot'&&n==='car')prompt='[E] Drive';else if(mode==='foot'&&n==='horse')prompt='[F] Ride';else if(mode==='car')prompt='[E] Exit vehicle';else if(mode==='horse')prompt='[F] Dismount';$('prompt').textContent=prompt;$('prompt').classList.toggle('show',!!prompt);
  $('mode').textContent=mode==='foot'?'ON FOOT':mode==='car'?'CAR':'HORSE';$('speed').textContent=Math.round(Math.abs(speed)*3.6);$('stamina').textContent=Math.round(stamina)+'%';$('gait').textContent=mode==='horse'?horseGait:'—';bestScore=Math.max(bestScore,score+coins*25);
  const targets=[['city',-65,70],['forest',75,85],['water',68,-75]];for(const [id,x,z] of targets){const dx=x-p.x,dz=z-p.z,ang=Math.atan2(dx,dz)*180/Math.PI;$(''+id+'Dir').textContent=Math.round(Math.hypot(dx,dz))+'m · '+(ang>-45&&ang<45?'N':ang>=45&&ang<135?'E':ang<=-45&&ang>-135?'W':'S')}
  // camera orbit with collision-aware distance

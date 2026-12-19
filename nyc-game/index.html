@@ -162,7 +162,7 @@ function init(){
  camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,420);camera.position.set(0,3.8,4);camera.lookAt(0,1.35,12);
  const hemi=new THREE.HemisphereLight('#e6f7ff','#52724a',2);scene.add(hemi);const sun=new THREE.DirectionalLight('#fff2d3',2.6);sun.position.set(-35,65,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);scene.userData.sun=sun;
  buildWorld();player=group(0,0,12);player.userData.humanRig=makeHumanoidRig(player,{shirt:'#315d88',pants:'#253444',skin:'#c58d68',style:2});
- car=makeCar();horse=makeHorse();createTraffic();createWeatherParticles();createParkourWorld();createViewpoints();createActivityMarkers();loadSave();clock=new THREE.Clock();window.addEventListener('resize',resize);renderer.setAnimationLoop(tick);
+ car=makeCar();horse=makeHorse();createTraffic();createPedestrians();createPolice();createWeatherParticles();createParkourWorld();createViewpoints();createActivityMarkers();loadSave();clock=new THREE.Clock();window.addEventListener('resize',resize);renderer.setAnimationLoop(tick);
 }
 function resize(){if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
 function saveGame(){try{localStorage.setItem('nycWildsSave',JSON.stringify({bestScore,discoveries,coins,weather,timeOfDay,collected:orbMeshes.filter(o=>o.userData.collected).map(o=>o.userData.phase),viewpoints:unlockedViews,records:stuntRecords,radio:radioIndex,quality,settings:{muted,night}}))}catch(e){}}

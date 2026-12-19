@@ -38,7 +38,7 @@ function group(x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);scen
 function makeTree(x,z,scale=1){const g=group(x,0,z);obstacles.push({x,z,hx:.65*scale,hz:.65*scale});cylinder(0,1.25*scale,0,.2*scale,.29*scale,2.5*scale,M.trunk,g,10);ellipsoid(g,0,2.55*scale,0,1.12*scale,1.18*scale,1.05*scale,M.leaf1);ellipsoid(g,-.62*scale,2.85*scale,.12*scale,.78*scale,.8*scale,.8*scale,M.leaf2);ellipsoid(g,.62*scale,2.82*scale,-.08*scale,.8*scale,.82*scale,.78*scale,M.leaf3);ellipsoid(g,0,3.42*scale,-.12*scale,.76*scale,.7*scale,.76*scale,M.leaf2);return g}
 function makeBuilding(x,z,w,d,h,color){
  const g=group(x,0,z),wall=mat(color),trim=mat('#394858'),glass=mat('#6eb4c8',.3),inside=group(x,0,z);inside.visible=false;
- box(0,h/2,-d/2,w,h,d,wall,g);box(-w/2+.1,h/2,0,.2,h,d,wall,g);box(w/2-.1,h/2,0,.2,h,d,wall,g);
+ box(0,h/2,-d/2,w,h,.25,wall,g);box(-w/2+.1,h/2,0,.2,h,d,wall,g);box(w/2-.1,h/2,0,.2,h,d,wall,g);
  box(-w/4,h/2,d/2,w/2-.9,h,.25,wall,g);box(w/4,h/2,d/2,w/2-.9,h,.25,wall,g);box(0,h+.16,0,w+.3,.32,d+.3,trim,g);
  for(let y=2;y<h-1;y+=2.5){for(let xx=-w/2+1;xx<w/2-.4;xx+=1.7){const win=box(xx,y,-d/2-.015,.9,1.15,.05,glass,g);windowMats.push(win.material);box(xx,y-.7,-d/2-.05,.95,.08,.07,mat('#d6d7ca'),g)}}
  for(let y=2;y<h-1;y+=2.5)for(let zz=-d/2+1;zz<d/2;zz+=1.8)box(w/2+.02,y,zz,.05,1.05,.9,glass,g);

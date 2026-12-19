@@ -37,10 +37,10 @@ function cylinder(x,y,z,rt,rb,h,material,parent=scene,segments=8){return mesh(ne
 function group(x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);return g}
 function makeTree(x,z,scale=1){const g=group(x,0,z);obstacles.push({x,z,hx:.5*scale,hz:.5*scale});cylinder(0,1.2*scale,0,.22*scale,.32*scale,2.4*scale,M.trunk,g);for(let i=0;i<3;i++){const r=(1.2-i*.18)*scale;const c=mesh(new THREE.ConeGeometry(r,2.1*scale,7),[M.leaf1,M.leaf2,M.leaf3][i],0,(2.25+i*.72)*scale,0,g);c.rotation.y=rand(0,6)}return g}
 function makeBuilding(x,z,w,d,h,color){const g=group(x,0,z);obstacles.push({x,z,hx:w/2+.35,hz:d/2+.35});const base=box(0,h/2,0,w,h,d,mat(color),g);box(0,h+.16,0,w+.3,.32,d+.3,mat('#394858'),g);for(let y=2;y<h-1;y+=2.5){for(let xx=-w/2+1;xx<w/2-.4;xx+=1.7){const win=box(xx,y,d/2+.015,.9,1.15,.05,M.glass,g);windowMats.push(win.material);box(xx,y-.7,d/2+.05,.95,.08,.07,mat('#d6d7ca'),g)}}for(let y=2;y<h-1;y+=2.5){for(let zz=-d/2+1;zz<d/2;zz+=1.8)box(w/2+.02,y,zz,.05,1.05,.9,M.glass,g)}return g}
-function makeLamp(x,z){cylinder(x,2.2,z,.07,.09,4.4,mat('#283a43'));const bulb=mat('#ffe8a0');bulb.emissive=new THREE.Color('#ffcc66');box(x,4.45,z,.55,.12,.18,bulb);lamps.push(bulb)}
-function makeBench(x,z,rot=0){const g=group(x,0,z);g.rotation.y=rot;box(0,.65,0,1.8,.16,.55,mat('#8a5835'),g);box(0,.98,-.22,1.8,.65,.13,mat('#9a6339'),g);for(const xx of [-.65,.65])cylinder(xx,.32,0,.06,.06,.65,mat('#42484b'),g)}
+function makeLamp(x,z){obstacles.push({x,z,hx:.28,hz:.28});cylinder(x,2.2,z,.07,.09,4.4,mat('#283a43'));const bulb=mat('#ffe8a0');bulb.emissive=new THREE.Color('#ffcc66');box(x,4.45,z,.55,.12,.18,bulb);lamps.push(bulb)}
+function makeBench(x,z,rot=0){obstacles.push({x,z,hx:1.05,hz:.45});const g=group(x,0,z);g.rotation.y=rot;box(0,.65,0,1.8,.16,.55,mat('#8a5835'),g);box(0,.98,-.22,1.8,.65,.13,mat('#9a6339'),g);for(const xx of [-.65,.65])cylinder(xx,.32,0,.06,.06,.65,mat('#42484b'),g)}
 function buildCityBlock(cx,cz,seed=0){const palette=['#d2b69a','#a9b5bc','#b7a58d','#8f9ca7','#c2b8a4'];const layouts=[[-4,-4,6.5,7,14],[4,4,6.5,7,20]];layouts.forEach((v,i)=>{const [ox,oz,w,d,h]=v;makeBuilding(cx+ox,cz+oz,w,d,h+((seed+i)%3)*2,palette[(seed+i)%palette.length])});for(const [ox,oz] of [[-10,-10],[10,-10],[-10,10],[10,10]])makeLamp(cx+ox,cz+oz);makeBench(cx,cz+10,Math.PI)}
-function buildParkArea(cx,cz,rx,rz,seed=0){mesh(new THREE.PlaneGeometry(rx*2,rz*2),M.darkGrass,cx,-.035,cz).rotation.x=-Math.PI/2;const path=mat('#b59a70');for(let i=0;i<13;i++){const z=cz-rz+5+i*(2*rz-10)/12;const x=cx+Math.sin(i*.55+seed)*rx*.35;const p=mesh(new THREE.BoxGeometry(3.8,.07,5.8),path,x,.015,z);p.rotation.y=Math.sin(i*.55+seed)*.22}for(let i=0;i<22;i++){const a=rand(0,Math.PI*2),r=Math.sqrt(rand(.12,1));const x=cx+Math.cos(a)*r*(rx-5),z=cz+Math.sin(a)*r*(rz-5);if(Math.abs(x-cx)<5&&Math.abs(z-cz)<7)continue;makeTree(x,z,rand(.72,1.18))}for(let i=0;i<6;i++){const a=i*Math.PI/3;const x=cx+Math.cos(a)*(rx-2),z=cz+Math.sin(a)*(rz-2);mesh(new THREE.DodecahedronGeometry(1.05,0),M.rock,x,.45,z).scale.set(1.5,.7,1)}}
+function buildParkArea(cx,cz,rx,rz,seed=0){mesh(new THREE.PlaneGeometry(rx*2,rz*2),M.darkGrass,cx,-.035,cz).rotation.x=-Math.PI/2;const path=mat('#b59a70');for(let i=0;i<13;i++){const z=cz-rz+5+i*(2*rz-10)/12;const x=cx+Math.sin(i*.55+seed)*rx*.35;const p=mesh(new THREE.BoxGeometry(3.8,.07,5.8),path,x,.015,z);p.rotation.y=Math.sin(i*.55+seed)*.22}for(let i=0;i<22;i++){const a=rand(0,Math.PI*2),r=Math.sqrt(rand(.12,1));const x=cx+Math.cos(a)*r*(rx-5),z=cz+Math.sin(a)*r*(rz-5);if(Math.abs(x-cx)<5&&Math.abs(z-cz)<7)continue;makeTree(x,z,rand(.72,1.18))}for(let i=0;i<6;i++){const a=i*Math.PI/3;const x=cx+Math.cos(a)*(rx-2),z=cz+Math.sin(a)*(rz-2);mesh(new THREE.DodecahedronGeometry(1.05,0),M.rock,x,.45,z).scale.set(1.5,.7,1);obstacles.push({x,z,hx:1.2,hz:1.2})}}
 
 function buildCivicBuilding(name,x,z,color,kind){
  const g=group(x,0,z),wall=mat(color),trim=mat('#344b58'),floor=mat('#c6c2ad'),inside=group(x,0,z);
@@ -73,12 +73,12 @@ function triggerCrash(point,normal=new THREE.Vector3(0,0,1),other=null){
  dispatchPolice(point);
 }
 function updatePedestrians(dt,actor){
- for(const p of pedestrians){let target=p.target;
+ for(const p of pedestrians){if(p.mesh.position.distanceTo(actor.position)>95&&!p.dispatch)continue;let target=p.target;
   if(p.kind==='driver'&&p.react>0){p.react-=dt;target=actor.position}
   else if(p.police&&p.dispatch){target=p.dispatch;if(p.mesh.position.distanceTo(target)<3)p.dispatch=null}
   else if(p.police){target=p.patrol[p.patrolIndex];if(p.mesh.position.distanceTo(target)<2)p.patrolIndex=(p.patrolIndex+1)%p.patrol.length}
   if(!p.police&&p.kind!=='driver'&&p.mesh.position.distanceTo(target)<2){p.target.set(rand(-48,-17),0,rand(25,118));target=p.target}
-  const dx=target.x-p.mesh.position.x,dz=target.z-p.mesh.position.z,dist=Math.hypot(dx,dz);let pace=p.police&&p.dispatch?3.5:p.speed;
+  const dx=target.x-p.mesh.position.x,dz=target.z-p.mesh.position.z,dist=Math.hypot(dx,dz);let pace=p.police&&p.dispatch?3.5:p.speed;for(const other of pedestrians){if(other===p)continue;const ox=p.mesh.position.x-other.mesh.position.x,oz=p.mesh.position.z-other.mesh.position.z,od=Math.hypot(ox,oz);if(od>0&&od<.9){p.target.x+=ox/od*1.8;p.target.z+=oz/od*1.8}}
   if((Math.abs(p.mesh.position.x+15)<2.5||Math.abs(p.mesh.position.x)<2.5)&&traffic.some(t=>Math.hypot(t.mesh.position.x-p.mesh.position.x,t.mesh.position.z-p.mesh.position.z)<5))pace*=.12;
   if(dist>.5){const nx=p.mesh.position.x+dx/dist*pace*dt,nz=p.mesh.position.z+dz/dist*pace*dt;if(!collides(nx,nz,.3)){p.mesh.position.x=nx;p.mesh.position.z=nz}else p.target.set(rand(-48,-17),0,rand(25,118));p.mesh.rotation.y=Math.atan2(dx,dz)}
   p.phase+=dt*pace*4;p.legs.forEach((l,i)=>l.rotation.x=Math.sin(p.phase+i*Math.PI)*.42);
@@ -107,7 +107,7 @@ function buildWorld(){
  for(let i=0;i<5;i++)makeBench(-11+i*5,-16);
  // park / forest east
  for(let i=0;i<90;i++){let x=rand(22,83),z=rand(-65,70);if(Math.abs(z)<10&&x<34)continue;makeTree(x,z,rand(.7,1.35))}
- for(let i=0;i<28;i++){const x=rand(25,85),z=rand(-60,65);mesh(new THREE.DodecahedronGeometry(rand(.5,1.5),0),M.rock,x,.45,z).rotation.set(rand(0,1),rand(0,3),rand(0,1))}
+ for(let i=0;i<28;i++){const x=rand(25,85),z=rand(-60,65);mesh(new THREE.DodecahedronGeometry(rand(.5,1.5),0),M.rock,x,.45,z).rotation.set(rand(0,1),rand(0,3),rand(0,1));obstacles.push({x,z,hx:1.1,hz:1.1})}
  // Two distinct park districts, with landscaped paths and natural tree/rock edges.
  buildParkArea(49,101,27,22,1);
  buildParkArea(101,59,25,23,3);

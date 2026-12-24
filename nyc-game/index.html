@@ -215,6 +215,25 @@ function updatePedestrians(dt,actor){
  impactEffects=impactEffects.filter(e=>e.life>0);
 }
 
+function buildChateauDIf(){
+ const sea=mesh(new THREE.CylinderGeometry(25,28,.24,40),M.water,112,-.12,-112);sea.scale.z=1.12;
+ const rock=mesh(new THREE.CylinderGeometry(16,20,1.15,24),M.rock,112,.15,-112);rock.scale.z=1.1;
+ const stone=mat('#898477'),shadow=mat('#554f45'),roof=mat('#49443d');
+ box(112,3.2,-128,30,6.4,.9,stone);box(97,3.2,-112,.9,30,6.4,stone);box(127,3.2,-112,.9,30,6.4,stone);
+ box(104,3.2,-97.2,14,6.4,.9,stone);box(120,3.2,-97.2,14,6.4,.9,stone);
+ for(const [x,z] of [[98,-127],[126,-127],[98,-98],[126,-98]]){
+  cylinder(x,4,z,2.5,2.8,8,stone,scene,10);cylinder(x,8.15,z,2.75,2.75,.45,shadow,scene,10);cylinder(x,8.85,z,1.25,1.25,1.1,roof,scene,10);
+  for(let k=0;k<8;k++){const a=k*Math.PI/4;box(x+Math.cos(a)*2.15,7.3,z+Math.sin(a)*2.15,.18,1.2,.18,shadow)}
+ }
+ const cause=group(91,0,-94);cause.rotation.y=-.55;box(0,.2,0,4.2,.42,51,mat('#72563c'),cause);
+ for(const z of [-23,-16,-9,-2,5,12,19,23])for(const x of [-1.9,1.9])box(x,.78,z,.16,1.1,.16,mat('#493a2c'),cause);
+ for(const x of [-2,2])box(x,.88,0,.16,.16,50,mat('#9b805d'),cause);
+ const keep=group(112,0,-112);box(0,4,0,17,8,13,stone,keep);box(0,8.1,0,18,.45,14,roof,keep);
+ for(const x of [-5.5,-2.8,0,2.8,5.5]){box(x,2.2,6.62,.16,3.7,.16,shadow,keep);box(x,2.2,6.85,.16,3.7,.16,shadow,keep)}
+ box(0,4.1,6.72,4.8,.25,.25,shadow,keep);box(0,1.1,6.9,4.5,2.2,.18,mat('#493f35'),keep);
+ for(const x of [-5.5,5.5])for(const y of [2.4,5.4])box(x,y,6.7,.8,.8,.15,mat('#3b4244'),keep);
+ obstacles.push({x:112,z:-128,hx:15,hz:.6},{x:97,z:-112,hx:.6,hz:15},{x:127,z:-112,hx:.6,hz:15},{x:104,z:-97.2,hx:7,hz:.6},{x:120,z:-97.2,hx:7,hz:.6});
+}
 function buildWorld(){
  scene.background=new THREE.Color('#91c9e8');scene.fog=new THREE.Fog('#b7d9df',105,260);
  const ground=mesh(new THREE.PlaneGeometry(320,320),M.grass,0,-.15,0);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
@@ -228,7 +247,7 @@ function buildWorld(){
  for(const x of [-105,-78,-51]){box(x,.025,70.5,9,.08,92,M.road);box(x-5.7,.035,70.5,2,.12,92,M.side);box(x+5.7,.035,70.5,2,.12,92,M.side)}
  for(const z of [30,57,84,111]){box(-78,.025,z,81,.08,9,M.road);box(-78,.035,z-5.7,81,.12,2,M.side);box(-78,.035,z+5.7,81,.12,2,M.side)}
  for(const x of [-105,-78,-51])for(const z of [30,57,84,111]){for(let k=-2;k<=2;k++)box(x+k*.8,.085,z-4.1,.45,.025,1.7,M.white)}
- createCivicDistrict();
+ createCivicDistrict();buildChateauDIf();
  // city district west
  for(let i=0;i<12;i++){const x=-42+(i%3)*11,z=-42+Math.floor(i/3)*18;makeBuilding(x,z,7,8,rand(9,24),['#d2b69a','#a9b5bc','#b7a58d','#8f9ca7'][i%4])}
  for(let z=-52;z<55;z+=17){makeLamp(-17,z);makeLamp(17,z)}
@@ -287,7 +306,7 @@ const storyMissions=[
  {id:'jacopo',chapter:0,objective:'Find Captain Jacopo at the Grand Market.',name:'Captain Jacopo',role:'SHIPMATE · THE PHARAOH',x:-75,z:5,shirt:'#76513c',text:'“Edmond! The whole harbour is speaking of your return. The captain means to recommend you for command. Go home, see your father, and then keep your promise to Mercédès. You have earned a happy day.”'},
  {id:'mercedes',chapter:0,objective:'Meet Mercédès near the old gardens.',name:'Mercédès',role:'YOUR FIANCÉE',x:-18,z:-27,shirt:'#8b4d55',text:'“I knew you would come. Your father is waiting, and the wedding cannot come soon enough. But Fernand has been asking questions. He says he is happy for us. I do not believe him.”'},
  {id:'villefort',chapter:0,objective:'Deliver the captain’s sealed letter to Magistrate Villefort.',name:'Magistrate Villefort',role:'ROYAL PROSECUTOR',x:-78,z:119,shirt:'#343e4d',text:'“You are Edmond Dantès? A letter addressed to a political contact is a dangerous thing in these times. Tell me honestly: do you know what it contains? ...No? Then perhaps you should have asked before carrying it.”'},
- {id:'faria',chapter:2,objective:'Find Abbé Faria in the Château d’If prison yard.',name:'Abbé Faria',role:'FELLOW PRISONER',x:112,z:-99,shirt:'#766f5b',text:'“Do not surrender your mind to these walls, my son. I can teach you languages, mathematics, history, and the habits of men. Knowledge is a key no jailer can confiscate.”'}
+ {id:'faria',chapter:2,objective:'Find Abbé Faria in the Château d’If prison yard.',name:'Abbé Faria',role:'FELLOW PRISONER',x:112,z:-102,shirt:'#766f5b',text:'“Do not surrender your mind to these walls, my son. I can teach you languages, mathematics, history, and the habits of men. Knowledge is a key no jailer can confiscate.”'}
 ];
 let storyStage=0,storyCharacters=[],storyMarker=null,storyDialogueTarget=null,storyUnlocked=[true,false,false,false,false,false],storyHasBegun=false;
 function createStoryCharacters(){storyCharacters=storyMissions.map(m=>{const p=makePedestrian(m.x,m.z,m.shirt,false);const ring=mesh(new THREE.TorusGeometry(.82,.075,8,24),new THREE.MeshBasicMaterial({color:'#e8c77e',emissive:'#a66f25',emissiveIntensity:.7,transparent:true,opacity:.9}),m.x,.12,m.z);ring.rotation.x=Math.PI/2;return {id:m.id,mission:m,mesh:p.mesh,ring,active:false}});updateStoryMission()}
@@ -311,8 +330,8 @@ function init(){
  car=makeCar();horse=makeHorse();createTraffic();createPedestrians();createPolice();createStoryCharacters();createWeatherParticles();createParkourWorld();createViewpoints();createActivityMarkers();loadSave();clock=new THREE.Clock();window.addEventListener('resize',resize);renderer.setAnimationLoop(tick);
 }
 function resize(){if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
-function saveGame(){try{localStorage.setItem('nycWildsSave',JSON.stringify({bestScore,discoveries,coins,weather,timeOfDay,collected:orbMeshes.filter(o=>o.userData.collected).map(o=>o.userData.phase),viewpoints:unlockedViews,records:stuntRecords,radio:radioIndex,quality,settings:{muted,night}}))}catch(e){}}
-function loadSave(){try{const s=JSON.parse(localStorage.getItem('nycWildsSave')||'{}');bestScore=s.bestScore||0;discoveries=s.discoveries||{};weather=s.weather||'Clear';timeOfDay=Number.isFinite(s.timeOfDay)?s.timeOfDay:.36;coins=s.coins||0;unlockedViews=s.viewpoints||{};stuntRecords=s.records||{};radioIndex=s.radio||0;quality=s.quality||'Med';const got=s.collected||[];orbMeshes.forEach(o=>{if(got.includes(o.userData.phase)){o.userData.collected=true;scene.remove(o);scene.remove(o.userData.glow)}});$('coins').textContent=coins+' / 12';$('weather').textContent='Weather: '+weather}catch(e){}}
+function saveGame(){try{localStorage.setItem('nycWildsSave',JSON.stringify({bestScore,discoveries,coins,weather,timeOfDay,collected:orbMeshes.filter(o=>o.userData.collected).map(o=>o.userData.phase),viewpoints:unlockedViews,records:stuntRecords,radio:radioIndex,quality,settings:{muted,night},story:{stage:storyStage,unlocked:storyUnlocked}}))}catch(e){}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem('nycWildsSave')||'{}');bestScore=s.bestScore||0;discoveries=s.discoveries||{};weather=s.weather||'Clear';timeOfDay=Number.isFinite(s.timeOfDay)?s.timeOfDay:.36;coins=s.coins||0;unlockedViews=s.viewpoints||{};stuntRecords=s.records||{};radioIndex=s.radio||0;quality=s.quality||'Med';if(s.story&&Number.isInteger(s.story.stage)){storyStage=clamp(s.story.stage,0,storyMissions.length);storyUnlocked=Array.isArray(s.story.unlocked)?s.story.unlocked.slice(0,6):storyUnlocked;while(storyUnlocked.length<6)storyUnlocked.push(false);if(typeof updateStoryMission==='function')updateStoryMission()}const got=s.collected||[];orbMeshes.forEach(o=>{if(got.includes(o.userData.phase)){o.userData.collected=true;scene.remove(o);scene.remove(o.userData.glow)}});$('coins').textContent=coins+' / 12';$('weather').textContent='Weather: '+weather}catch(e){}}
 function sampleGround(x,z){let floor=x>51&&z<-67?1.1:0;for(const n of parkourNodes){const p=n.userData.parkour;if(p&&Math.abs(x-n.position.x)<p.width*.5-.12&&Math.abs(z-n.position.z)<p.depth*.5-.12)floor=Math.max(floor,p.height)}return floor}
 function collides(x,z,r=.5){if(interiorState){const b=interiorState;if(Math.abs(x-b.x)>((b.roomW||b.w||12)/2-1-r)||Math.abs(z-b.z)>((b.roomD||b.d||10)/2-1-r))return true;if(b.furnitureRects?.some(o=>Math.abs(x-o.x)<o.hx+r&&Math.abs(z-o.z)<o.hz+r))return true;return false}if(obstacles.some(o=>Math.abs(x-o.x)<o.hx+r&&Math.abs(z-o.z)<o.hz+r))return true;if(mode!=='car'&&traffic.some(t=>Math.abs(x-t.mesh.position.x)<1.4+r&&Math.abs(z-t.mesh.position.z)<2.2+r))return true;if(mode!=='horse'&&horse&&Math.abs(x-horse.position.x)<1.2+r&&Math.abs(z-horse.position.z)<1.8+r)return true;return false}
 function moveActor(a,dx,dz,r){const nx=clamp(a.position.x+dx,-MAP_LIMIT,MAP_LIMIT),nz=clamp(a.position.z+dz,-MAP_LIMIT,MAP_LIMIT);let blocked=false;if(!collides(nx,a.position.z,r))a.position.x=nx;else blocked=true;if(!collides(a.position.x,nz,r))a.position.z=nz;else blocked=true;a.position.y=Math.max(a.position.y,sampleGround(a.position.x,a.position.z));if(blocked&&mode==='car'&&Math.abs(speed)>3)triggerCrash(a.position,forward());return !blocked}
@@ -381,7 +400,7 @@ function takeSnapshot(){if(!renderer)return;try{renderer.render(scene,camera);re
 function updateDoorRadar(){const radar=$('radar');if(!radar||!radarVisible||interiorState)return;for(const el of radar.querySelectorAll('.doorDot'))el.remove();for(const b of civicBuildings){const dp=b.doorPos||new THREE.Vector3(b.x,0,b.z+8),dx=dp.x-player.position.x,dz=dp.z-player.position.z;if(Math.hypot(dx,dz)>58)continue;const dot=document.createElement('span');dot.className='doorDot';dot.style.cssText='position:absolute;width:5px;height:5px;border-radius:50%;background:#73f0bd;box-shadow:0 0 5px #73f0bd;left:'+Math.max(3,Math.min(77,42+dx*.62))+'px;top:'+Math.max(3,Math.min(77,42-dz*.62))+'px;pointer-events:none';dot.title=b.name;radar.appendChild(dot)}}
 function toggleRadar(){radarVisible=!radarVisible;$('radar').style.display=radarVisible?'block':'none';osd('RADAR '+(radarVisible?'ON':'OFF'))}
 function cycleQuality(){quality=quality==='Low'?'Med':quality==='Med'?'High':'Low';const dpr=quality==='Low'?1:quality==='Med'?1.5:Math.min(window.devicePixelRatio||1,1.75);renderer.setPixelRatio(dpr);renderer.shadowMap.enabled=quality!=='Low';renderer.setSize(innerWidth,innerHeight);$('quality').textContent='Quality: '+quality;saveGame();osd('QUALITY · '+quality)}
-function resetSave(){if(!confirm('Reset saved discoveries, records and collectibles?'))return;localStorage.removeItem('nycWildsSave');unlockedViews={};stuntRecords={};discoveries={};coins=0;score=0;orbMeshes.forEach(o=>{o.userData.collected=false;scene.add(o);scene.add(o.userData.glow)});$('coins').textContent='0 / 12';saveGame();osd('SAVE DATA RESET')}
+function resetSave(){if(!confirm('Reset saved discoveries, records and collectibles?'))return;localStorage.removeItem('nycWildsSave');storyStage=0;storyUnlocked=[true,false,false,false,false,false];updateStoryMission();unlockedViews={};stuntRecords={};discoveries={};coins=0;score=0;orbMeshes.forEach(o=>{o.userData.collected=false;scene.add(o);scene.add(o.userData.glow)});$('coins').textContent='0 / 12';saveGame();osd('SAVE DATA RESET')}
 
 function tick(){
  if(!started)return;const dt=Math.min(clock.getDelta(),.04),actor=getActor();let accel=0,turn=0;updateDayNight(dt);updateParkour(dt,actor);updateCivicBuzz(dt,actor);updateActivities(dt,actor);updateRadio(dt);updatePulses(dt);updateSync(dt);

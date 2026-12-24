@@ -118,6 +118,41 @@ function addInteriorFurniture(b){
   for(const [x,z] of [[-2,-2],[4,-2],[-4,4],[4,4]]){const l=new THREE.PointLight('#ffdfa5',.55,9);l.position.set(x,3.7,z);p.add(l)}
   addRect(-2.4,-2.8,1.9,.7);addRect(0,-.4,.9,.7);addRect(2.8,.1,1.4,.9);addRect(-3.8,3.5,1.8,1.2);addRect(5.1,1.2,.55,.55);
  }
+ if(b.kind==='residential'){
+  // Four connected rooms: living room, bedroom, kitchen and bathroom.
+  const partition=mat('#d8d0bd'),frame=mat('#76543a'),glass=mat('#9acbd0',.22,.08),tile=mat('#b9c8c5');
+  // Partition walls leave real door openings so the player can walk between rooms.
+  f(1.55,1.4,-3.2,.16,2.8,4.4,partition);addRect(1.55,-3.2,.1,2.2);
+  f(1.55,1.4,3.0,.16,2.8,4.2,partition);addRect(1.55,3.0,.1,2.1);
+  f(-4.45,1.4,-1.2,3.1,2.8,.16,partition);addRect(-4.45,-1.2,1.55,.1);
+  f(.3,1.4,-1.2,2.4,2.8,.16,partition);addRect(.3,-1.2,1.2,.1);
+  f(2.35,1.4,-1.2,1.7,2.8,.16,partition);addRect(2.35,-1.2,.85,.1);
+  f(5.65,1.4,-1.2,1.7,2.8,.16,partition);addRect(5.65,-1.2,.85,.1);
+  // Door frames mark the openings between rooms.
+  for(const [x,z,axis] of [[-2.35,-1.2,'x'],[1.55,.0,'z'],[4.0,-1.2,'x']]){
+   if(axis==='x'){for(const dx of [-.72,.72])f(x+dx,1.15,z,.12,2.3,.2,frame);f(x,2.32,z,1.55,.14,.2,frame)}
+   else{for(const dz of [-.72,.72])f(x,1.15,z+dz,.2,2.3,.12,frame);f(x,2.32,z, .2,.14,1.55,frame)}
+  }
+  // Bathroom: tiled wet area, shower screen, shower tray, toilet and vanity.
+  f(4.05,.17,-3.25,4.55,.08,3.65,tile);
+  f(5.45,1.25,-4.35,.10,2.5,1.75,glass);f(4.55,1.25,-3.48,1.8,2.5,.10,glass);
+  f(5.55,.22,-4.35,1.35,.18,1.45,white);
+  cylinder(5.45,2.28,-4.25,.12,.12,.12,metal,p,12);
+  f(3.0,.28,-3.65,.85,.4,1.0,white);f(3.0,.55,-3.85,.82,.18,.62,white);
+  f(5.25,.82,-2.35,1.35,.12,.65,wood2);f(5.25,1.25,-2.55,.9,.72,.12,white);
+  // Kitchen counter and sink remain distinct from the living area.
+  f(4.1,.62,2.9,3.7,1.05,.72,wood);f(4.1,1.18,2.9,3.8,.12,.78,white);
+  f(4.1,1.27,2.9,1.0,.08,.5,metal);f(5.65,1.75,2.9,.12,1.0,.12,metal);
+  // Separate floor rugs make the bedroom and living zones readable.
+  const bedRug=mesh(new THREE.PlaneGeometry(4.1,3.1),mat('#a7a0a0'),-3.8,.19,3.35,p);bedRug.rotation.x=-Math.PI/2;
+  const livingRug=mesh(new THREE.PlaneGeometry(4.8,3.2),mat('#8c5550'),-2.5,.19,-3.05,p);livingRug.rotation.x=-Math.PI/2;
+  addRect(5.45,-4.35,.75,.82);addRect(3.0,-3.65,.5,.52);addRect(5.25,-2.35,.72,.38);addRect(4.1,2.9,1.9,.38);
+  // Warm ceiling lights for each room.
+  for(const [lx,lz] of [[-3.8,3.2],[-2.5,-3.1],[4.3,2.8],[4.5,-3.5]]){
+   const bulb= new THREE.PointLight('#ffe4b0',.42,7,2);bulb.position.set(lx,4.4,lz);p.add(bulb);
+   f(lx,5.08,lz,.42,.08,.42,mat('#e7d7ae'));
+  }
+ }
  f(0,1.35,5.05,1.5,2.5,.14,mat('#426878'));f(0,2.95,5.05,.85,.3,.1,mat('#c7353e'));f(0,2.95,5.12,.12,.5,.08,mat('#f6eee0'));
  b.exitPos=new THREE.Vector3(b.x,0,b.z+5.05*fit);b.insidePos=new THREE.Vector3(b.x,0,b.z);b.outsidePos=new THREE.Vector3(b.x,0,b.z+(b.d||11)/2+3.1);b.doorPos=new THREE.Vector3(b.x,0,b.z+(b.d||11)/2+1.2);b.furnitureRects=rects;
 }

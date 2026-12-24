@@ -82,8 +82,14 @@ function makeHumanoidRig(root,{shirt='#477f9d',pants='#293b4e',skin='#a96f50',po
  const clothes=mat(shirt,.82),trousers=mat(pants,.9),flesh=mat(skin,.78),dark=mat('#20252b',.9),shoe=mat(police?'#111923':'#202a32',.72),gold=mat('#c6a04c',.35,.72),body=group(0,0,0);root.add(body);
  const torso=mesh(new THREE.CapsuleGeometry(.31,.58,5,10),clothes,0,1.18,0,body);torso.scale.set(1.22,1,.72);ellipsoid(body,0,1.42,0,.44,.25,.27,clothes,12);mesh(new THREE.CylinderGeometry(.105,.13,.2,10),flesh,0,1.68,0,body);
  ellipsoid(body,0,1.91,0,.22,.30,.23,flesh,16);
- for(const s of [-1,1]){ellipsoid(body,s*.22,1.91,0,.04,.065,.035,flesh,8);ellipsoid(body,s*.085,1.96,.204,.025,.028,.018,dark,8);ellipsoid(body,s*.082,2.055,.19,.045,.018,.018,dark,8)}
- ellipsoid(body,0,1.84,.22,.035,.055,.035,flesh,8);const hair=mat(police?'#17212b':['#201b19','#392a22','#161719','#493326'][style%4]);
+ const eyeWhite=mat('#eee7dc',.6),iris=mat('#49352c',.55),brow=mat('#30251f',.9);
+ for(const side of [-1,1]){
+  ellipsoid(body,side*.22,1.91,0,.055,.09,.065,flesh,10);
+  ellipsoid(body,side*.085,1.96,.207,.031,.027,.018,eyeWhite,10);
+  ellipsoid(body,side*.081,1.96,.224,.014,.019,.009,iris,8);
+  const browLine=box(side*.082,2.012,.207,.085,.018,.025,brow,body);browLine.rotation.z=side*-.08;
+ }
+ ellipsoid(body,0,1.885,.245,.045,.065,.055,flesh,10);const hair=mat(police?'#17212b':['#201b19','#392a22','#161719','#493326'][style%4]);
  if(police){mesh(new THREE.CylinderGeometry(.22,.24,.13,12),mat('#14283c'),0,2.18,0,body);box(0,2.15,.09,.35,.045,.24,mat('#172d42'),body);box(0,2.18,.14,.075,.075,.025,gold,body)}
  else{ellipsoid(body,0,2.08,-.015,.235,.16,.235,hair,12);if(style%4===1)for(let i=0;i<5;i++)ellipsoid(body,(i-2)*.08,2.14,-.08,.085,.085,.09,hair,8);if(style%4===3)ellipsoid(body,0,1.95,-.23,.09,.22,.08,hair,8)}
  const arms=[],legs=[];for(const s of [-1,1]){const shoulder=group(s*.39,1.43,0);body.add(shoulder);mesh(new THREE.CapsuleGeometry(.105,.36,4,8),clothes,0,-.23,0,shoulder);const elbow=group(0,-.43,0);shoulder.add(elbow);mesh(new THREE.CapsuleGeometry(.085,.34,4,8),clothes,0,-.2,0,elbow);ellipsoid(elbow,0,-.42,.015,.07,.08,.07,flesh,8);arms.push({upper:shoulder,lower:elbow});const hip=group(s*.17,.86,0);body.add(hip);mesh(new THREE.CapsuleGeometry(.115,.34,4,8),trousers,0,-.22,0,hip);const knee=group(0,-.43,0);hip.add(knee);mesh(new THREE.CapsuleGeometry(.085,.34,4,8),trousers,0,-.2,0,knee);box(0,-.42,.075,.19,.11,.32,shoe,knee);legs.push({upper:hip,lower:knee})}
@@ -171,6 +177,38 @@ function animateEdmond(rig,dt,phase,moveSpeed,sprinting,grounded,verticalSpeed,t
  rig.legs.forEach((l,i)=>{const t=targets[i];l.upper.rotation.x=THREE.MathUtils.damp(l.upper.rotation.x,t[0],14,dt);l.lower.rotation.x=THREE.MathUtils.damp(l.lower.rotation.x,t[1],14,dt);});
  rig.arms.forEach((a,i)=>{const t=targets[i];a.upper.rotation.x=THREE.MathUtils.damp(a.upper.rotation.x,t[2],14,dt);a.upper.rotation.z=THREE.MathUtils.damp(a.upper.rotation.z,i===0?.035:-.035,10,dt);a.lower.rotation.x=THREE.MathUtils.damp(a.lower.rotation.x,t[3],14,dt);});
  if(rig.coatTails)rig.coatTails.forEach((tail,i)=>{tail.rotation.x=THREE.MathUtils.damp(tail.rotation.x,-.08-moving*.32+Math.sin(phase*1.8+i)*moving*.07,7,dt);tail.rotation.z=THREE.MathUtils.damp(tail.rotation.z,(i===0?-1:1)*(.025+turnAmount*.06),7,dt)});
+ if(rig.action==='land'&&rig.actionTime<=0)rig.action='idle';
+}
+
+// Humanized locomotion pass: grounded gait, counter-swing, breathing and
+// distinct jump / fall / climb / landing poses on Edmond's existing rig.
+function animateEdmond(rig,dt,phase,moveSpeed,sprinting,grounded,verticalSpeed,turnAmount=0){
+ if(!rig?.edmond)return;
+ const speed=clamp(moveSpeed/18.2,0,1),run=clamp((moveSpeed-7)/11.2,0,1),cycle=phase;
+ if(rig.actionTime>0){rig.actionTime=Math.max(0,rig.actionTime-dt);if(rig.actionTime===0)rig.action='idle'}
+ let action=rig.action||'idle';
+ if(!grounded&&verticalSpeed>1.5)action='jump';
+ else if(!grounded&&verticalSpeed< -2)action='fall';
+ const idle=grounded&&speed<.035,breathing=Math.sin(phase*.72)*.009;
+ const bob=idle?breathing:(grounded?Math.abs(Math.sin(cycle))*(.018+.045*speed):0);
+ rig.body.position.y=THREE.MathUtils.damp(rig.body.position.y,bob,10,dt);
+ const lean=action==='climb'?.2:action==='land'?.3:action==='fall'?.02:action==='jump'?-.18:(sprinting?-.19:-.045)*speed;
+ rig.torso.rotation.x=THREE.MathUtils.damp(rig.torso.rotation.x,lean+breathing*.5,9,dt);
+ rig.torso.rotation.z=THREE.MathUtils.damp(rig.torso.rotation.z,-turnAmount*.13,8,dt);
+ rig.body.rotation.z=THREE.MathUtils.damp(rig.body.rotation.z,-turnAmount*.065,8,dt);
+ rig.body.rotation.y=THREE.MathUtils.damp(rig.body.rotation.y,turnAmount*.035,7,dt);
+ let legs=[[0,0],[0,0]],arms=[[0,0],[0,0]];
+ if(action==='climb'){legs=[[-.9,1.0],[-.35,.7]];arms=[[-2.35,-.75],[-2.15,-.65]]}
+ else if(action==='land'){legs=[[-.48,1.12],[-.48,1.12]];arms=[[-1.0,-.55],[-1.0,-.55]]}
+ else if(action==='jump'){legs=[[-.62,.92],[-.62,.92]];arms=[[-1.28,-.42],[-1.28,-.42]]}
+ else if(action==='fall'){legs=[[.22,.12],[-.22,.12]];arms=[[-1.55,-.25],[-1.55,-.25]]}
+ else if(!idle){
+  const stride=1+run*.34,amp=(.52+run*.48)*speed;
+  for(let i=0;i<2;i++){const p=cycle+i*Math.PI,swing=Math.sin(p),lift=Math.max(0,Math.cos(p));legs[i]=[swing*amp*stride,lift*(.28+run*.58)*speed];arms[i]=[-swing*(.4+run*.45)*speed,-.12-lift*(.34+run*.35)*speed]}
+ }else arms=[[-.035+Math.sin(phase*.55)*.018,-.12],[-.035-Math.sin(phase*.55)*.018,-.12]];
+ rig.legs.forEach((l,i)=>{l.upper.rotation.x=THREE.MathUtils.damp(l.upper.rotation.x,legs[i][0],14,dt);l.lower.rotation.x=THREE.MathUtils.damp(l.lower.rotation.x,legs[i][1],14,dt);l.upper.rotation.z=THREE.MathUtils.damp(l.upper.rotation.z,(i===0?1:-1)*turnAmount*.025,10,dt)});
+ rig.arms.forEach((a,i)=>{a.upper.rotation.x=THREE.MathUtils.damp(a.upper.rotation.x,arms[i][0],13,dt);a.upper.rotation.z=THREE.MathUtils.damp(a.upper.rotation.z,(i===0?.035:-.035)+turnAmount*(i===0?-.06:.06),10,dt);a.lower.rotation.x=THREE.MathUtils.damp(a.lower.rotation.x,arms[i][1],13,dt)});
+ if(rig.coatTails)rig.coatTails.forEach((tail,i)=>{const flutter=grounded?speed:clamp(Math.abs(verticalSpeed)/9,0,1);tail.rotation.x=THREE.MathUtils.damp(tail.rotation.x,-.06-flutter*(sprinting?.42:.25)+Math.sin(phase*1.9+i)*flutter*.12,7,dt);tail.rotation.z=THREE.MathUtils.damp(tail.rotation.z,(i===0?-1:1)*(.025+turnAmount*.07),7,dt)});
  if(rig.action==='land'&&rig.actionTime<=0)rig.action='idle';
 }
 

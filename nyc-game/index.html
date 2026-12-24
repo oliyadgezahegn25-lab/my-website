@@ -218,7 +218,7 @@ function updatePedestrians(dt,actor){
 function buildChateauDIf(){
  const sea=mesh(new THREE.CylinderGeometry(25,28,.24,40),M.water,112,-.12,-112);sea.scale.z=1.12;
  const rock=mesh(new THREE.CylinderGeometry(16,20,1.15,24),M.rock,112,.15,-112);rock.scale.z=1.1;
- const stone=mat('#898477'),shadow=mat('#554f45'),roof=mat('#49443d');
+ const stone=mat('#898477'),shadow=mat('#554f45'),roof=mat('#49443d'),brass=mat('#b28b4c',.35,.72);
  box(112,3.2,-128,30,6.4,.9,stone);box(97,3.2,-112,.9,30,6.4,stone);box(127,3.2,-112,.9,30,6.4,stone);
  box(104,3.2,-97.2,14,6.4,.9,stone);box(120,3.2,-97.2,14,6.4,.9,stone);
  for(const [x,z] of [[98,-127],[126,-127],[98,-98],[126,-98]]){

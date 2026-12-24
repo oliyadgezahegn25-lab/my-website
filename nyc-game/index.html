@@ -43,6 +43,8 @@ try {
   throw secondError;
  }
 }
+let GLTFLoaderClass=null;
+try{({GLTFLoader:GLTFLoaderClass}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'))}catch(e){console.warn('GLTF loader unavailable; using built-in character',e)}
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a);
 let scene,camera,renderer,clock,player,car,horse,mode='foot',speed=0,heading=0,camYaw=0,camPitch=.32,camDist=8,coins=0,night=false,muted=false,started=false,jumpV=0,horseY=0,keys={},near='',orbMeshes=[],audioCtx,engineOsc,engineGain,waterNoise=null;
 let civicBuildings=[],interiorState=null,pedestrians=[],policeUnits=[],impactEffects=[],lastCrash=0,crashCount=0;
@@ -480,12 +482,38 @@ function advanceStory(){closeDialogue();const m=currentStoryMission();if(!m)retu
 function toggleJournal(){const el=$('storyModal'),open=!el.classList.contains('open');if(open){const current=currentStoryMission();$('journalTitle').textContent='The Count · Story Journal';$('journalBody').innerHTML=storyChapters.map((c,i)=>'<div class="storyChapter"><strong>'+c.title+'</strong><small>'+c.summary+'</small><small>'+(storyUnlocked[i]?'DISCOVERED':i===(current?.chapter??-1)?'CURRENT':'LOCKED')+'</small></div>').join('')+'<p><b>Current objective:</b> '+(current?.objective||'Await the next chapter.')+'</p><p><b>Free roam:</b> Explore Marseille, visit the market, ride through the countryside, enter homes and discover hidden places at any time.</p>'}el.classList.toggle('open',open)}
 $('journal').onclick=toggleJournal;$('closeJournal').onclick=toggleJournal;$('dialogueContinue').onclick=()=>{if(['MARSEILLE · 1815','A Knock at Midnight','A Secret in the Wall','The Island of Monte Cristo','A Fortune Recovered'].includes(storyDialogueTarget)){closeDialogue();return}advanceStory()};
 
+
+async function loadEdmondModel(){
+ if(!GLTFLoaderClass||!player)return;
+ const loader=new GLTFLoaderClass();
+ const url='https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMan/glTF-Binary/CesiumMan.glb';
+ try{
+  const gltf=await loader.loadAsync(url),model=gltf.scene;
+  model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),height=size.y||1;
+  model.scale.setScalar(1.88/height);model.updateMatrixWorld(true);
+  const fitted=new THREE.Box3().setFromObject(model),center=fitted.getCenter(new THREE.Vector3());
+  model.position.set(-center.x,-fitted.min.y,-center.z);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.62,o.material.roughness??.8);if(o.material.map)o.material.map.colorSpace=THREE.SRGBColorSpace}}});
+  player.add(model);
+  const coatMat=new THREE.MeshStandardMaterial({color:'#182b3b',roughness:.94});
+  const coat=new THREE.Mesh(new THREE.CylinderGeometry(.285,.43,.92,24,2,false),coatMat);coat.position.set(0,.91,0);coat.castShadow=true;coat.receiveShadow=true;player.add(coat);
+  const hem=new THREE.Mesh(new THREE.TorusGeometry(.39,.035,8,28),new THREE.MeshStandardMaterial({color:'#293d4b',roughness:.9}));hem.rotation.x=Math.PI/2;hem.position.y=.46;player.add(hem);
+  const hood=new THREE.Mesh(new THREE.SphereGeometry(.235,20,16),new THREE.MeshStandardMaterial({color:'#172638',roughness:.96}));hood.scale.set(.94,1.02,.94);hood.position.set(0,1.79,-.015);hood.castShadow=true;player.add(hood);
+  const cape=new THREE.Mesh(new THREE.CapsuleGeometry(.31,.27,4,12),new THREE.MeshStandardMaterial({color:'#203548',roughness:.96}));cape.scale.set(1.12,.62,.68);cape.position.set(0,1.43,-.045);cape.castShadow=true;player.add(cape);
+  const rig=player.userData.humanRig;if(rig?.body)rig.body.visible=false;
+  if(gltf.animations?.length){const mixer=new THREE.AnimationMixer(model),clips=gltf.animations;const clip=clips.find(c=>/walk|run|locomotion/i.test(c.name))||clips[0];mixer.clipAction(clip).play();player.userData.modelMixer=mixer}
+  player.userData.loadedHeroModel=model;
+  $('debug').textContent='HERO MODEL LOADED · '+(gltf.animations?.length||0)+' animation clip(s)';
+ }catch(e){console.warn('Hero model load failed; keeping built-in character',e);$('debug').textContent='HERO MODEL CDN UNAVAILABLE · built-in character remains active'}
+}
+
 function init(){
  try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;$('game').appendChild(renderer.domElement)}catch(e){$('error').style.display='grid';return}
  scene=new THREE.Scene();scene.background=new THREE.Color('#91c9e8');scene.fog=new THREE.Fog('#b7d9df',105,260);
  camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,420);camera.position.set(0,3.8,4);camera.lookAt(0,1.35,12);
  const hemi=new THREE.HemisphereLight('#e6f7ff','#52724a',2);scene.add(hemi);const sun=new THREE.DirectionalLight('#fff2d3',2.6);sun.position.set(-35,65,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);scene.userData.sun=sun;
- buildWorld();player=group(0,0,12);player.userData.humanRig=makeHumanoidRig(player,{shirt:'#203e58',pants:'#27313b',skin:'#c58d68',style:2,edmond:true});
+ buildWorld();player=group(0,0,12);player.userData.humanRig=makeHumanoidRig(player,{shirt:'#203e58',pants:'#27313b',skin:'#c58d68',style:2,edmond:true});loadEdmondModel();
  car=makeCar();horse=makeHorse();createTraffic();createPedestrians();createPolice();createStoryCharacters();createWeatherParticles();createParkourWorld();createViewpoints();createActivityMarkers();loadSave();clock=new THREE.Clock();window.addEventListener('resize',resize);renderer.setAnimationLoop(tick);
 }
 function resize(){if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
@@ -577,7 +605,7 @@ function cycleQuality(){quality=quality==='Low'?'Med':quality==='Med'?'High':'Lo
 function resetSave(){if(!confirm('Reset saved discoveries, records and collectibles?'))return;localStorage.removeItem('nycWildsSave');storyStage=0;storyUnlocked=[true,false,false,false,false,false];updateStoryMission();unlockedViews={};stuntRecords={};discoveries={};coins=0;score=0;orbMeshes.forEach(o=>{o.userData.collected=false;scene.add(o);scene.add(o.userData.glow)});$('coins').textContent='0 / 12';saveGame();osd('SAVE DATA RESET')}
 
 function tick(){
- if(!started)return;const dt=Math.min(clock.getDelta(),.04),actor=getActor();let accel=0,turn=0;updateDayNight(dt);updateParkour(dt,actor);updateCivicBuzz(dt,actor);updateActivities(dt,actor);updateRadio(dt);updatePulses(dt);updateSync(dt);
+ if(!started)return;const dt=Math.min(clock.getDelta(),.04),actor=getActor();let accel=0,turn=0;if(player?.userData?.modelMixer)player.userData.modelMixer.update(dt);updateDayNight(dt);updateParkour(dt,actor);updateCivicBuzz(dt,actor);updateActivities(dt,actor);updateRadio(dt);updatePulses(dt);updateSync(dt);
  const key=(...k)=>k.some(x=>keys[x]);if(mode==='foot'){if(actor.position.y<=sampleGround(actor.position.x,actor.position.z)+.04)coyote=.15;else coyote=Math.max(0,coyote-dt);if(keys[' '])jumpBuffer=.15;else jumpBuffer=Math.max(0,jumpBuffer-dt);if(jumpBuffer>0&&coyote>0){jumpV=8.1;jumpBuffer=0;coyote=0;if(player.userData.humanRig){player.userData.humanRig.action='jump';player.userData.humanRig.actionTime=.28;}chirp(420,.09)}const forwardInput=(key('w','arrowup')?1:0)-(key('s','arrowdown')?1:0),rightInput=(key('d','arrowright')?1:0)-(key('a','arrowleft')?1:0);const cf=new THREE.Vector3(Math.sin(camYaw),0,Math.cos(camYaw)),cr=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));const moveDir=cf.multiplyScalar(forwardInput).add(cr.multiplyScalar(rightInput));if(moveDir.lengthSq()>1)moveDir.normalize();const crouching=key('control'),sprint=key('shift')&&!interiorState&&!crouching&&stamina>1,hasInput=moveDir.lengthSq()>.001;const topSpeed=crouching?2.4:(sprint?18.2:hasInput?10.2:0);stamina=clamp(stamina+(sprint&&hasInput?-17:15)*dt,0,100);const desired=moveDir.multiplyScalar(topSpeed);const grounded=actor.position.y<=sampleGround(actor.position.x,actor.position.z)+.06,rate=desired.lengthSq()>0?(grounded?(sprint?20:17):5.5):(grounded?13:2.5);footVelocity.x=THREE.MathUtils.damp(footVelocity.x,desired.x,rate,dt);footVelocity.z=THREE.MathUtils.damp(footVelocity.z,desired.z,rate,dt);speed=Math.hypot(footVelocity.x,footVelocity.z);if(speed>.12){const targetYaw=Math.atan2(footVelocity.x,footVelocity.z),delta=Math.atan2(Math.sin(targetYaw-heading),Math.cos(targetYaw-heading));heading+=delta*(1-Math.exp(-(sprint?13:11)*dt))}moveActor(actor,footVelocity.x*dt,footVelocity.z*dt,.55)}
  else if(mode==='car'){accel=(key('w','arrowup')?1:0)-(key('s','arrowdown')?1:0);turn=(key('a','arrowleft')?1:0)-(key('d','arrowright')?1:0);speed+=accel*(key('shift')?32:22)*dt;speed*=Math.pow(key('shift')?.991:.982,dt*60);speed=clamp(speed,-16,key('shift')?42:30);heading+=turn*dt*(1.5+Math.abs(speed)*.055)*Math.sign(speed||1);moveActor(actor,Math.sin(heading)*speed*dt,Math.cos(heading)*speed*dt,1.3);actor.userData.wheels.forEach(w=>w.rotation.x+=speed*dt*1.5);actor.rotation.y=heading;carLean=THREE.MathUtils.damp(carLean,turn*(key('shift')?.22:.08),5,dt);actor.rotation.z=THREE.MathUtils.damp(actor.rotation.z,-carLean,5,dt);actor.rotation.x=THREE.MathUtils.damp(actor.rotation.x,accel>0?-.04:accel<0?.05:0,4,dt);if(key('shift')&&Math.abs(speed)>9)shake=Math.max(shake,.08)}
  else {accel=(key('w','arrowup')?1:0)-(key('s','arrowdown')?1:0);turn=(key('a','arrowleft')?1:0)-(key('d','arrowright')?1:0);const boost=key('shift')&&stamina>0&&accel>0;speed+=accel*(boost?34:25)*dt;speed*=Math.pow(boost?.993:.987,dt*60);speed=clamp(speed,-11,boost?31:23);stamina=clamp(stamina+(boost?-24:12)*dt,0,100);heading+=turn*dt*(1.1+Math.abs(speed)*.045)*Math.sign(speed||1);moveActor(actor,Math.sin(heading)*speed*dt,Math.cos(heading)*speed*dt,.8);horse.rotation.y=heading+Math.PI;if(keys[' ']&&horse.position.y<=sampleGround(horse.position.x,horse.position.z)+.05&&stamina>8){jumpV=7;stamina-=8;keys[' ']=false;chirp(520,.1)}horseGait=Math.abs(speed)<1?'WALK':Math.abs(speed)<7?'TROT':Math.abs(speed)<13?'CANTER':'GALLOP';horse.userData.legs.forEach((l,i)=>{l.rotation.x=Math.sin(clock.elapsedTime*(1.1+Math.abs(speed)*.22)+i*Math.PI)*.48*Math.min(1,Math.abs(speed)/12)});if(player.userData.humanRig){player.userData.humanRig.body.position.y=Math.sin(clock.elapsedTime*(1.1+Math.abs(speed)*.22)*2)*.035;player.userData.humanRig.legs.forEach((l,i)=>{l.upper.rotation.z=i===0?.52:-.52;l.upper.rotation.x=.18+Math.sin(clock.elapsedTime*(1.1+Math.abs(speed)*.22)+i*Math.PI)*.12;l.lower.rotation.x=-.82})}if(horse.userData.tail)horse.userData.tail.rotation.z=Math.sin(clock.elapsedTime*2.3)*.13}

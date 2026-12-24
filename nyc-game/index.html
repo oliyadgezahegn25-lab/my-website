@@ -90,7 +90,31 @@ function makeHumanoidRig(root,{shirt='#477f9d',pants='#293b4e',skin='#a96f50',po
  if(police){box(0,1.12,.23,.22,.25,.08,gold,body);box(0,.88,0,.72,.12,.35,dark,body);box(.34,.9,.04,.16,.2,.19,dark,body);box(-.34,.9,.04,.16,.2,.19,dark,body)}else if(style%3===0)box(0,1.25,-.27,.42,.54,.2,mat('#343f4c'),body);
  const shadow=mesh(new THREE.CircleGeometry(.43,18),new THREE.MeshBasicMaterial({color:'#101820',transparent:true,opacity:.22,depthWrite:false}),0,.025,0,root);shadow.rotation.x=-Math.PI/2;shadow.scale.set(1.15,.72,1);const headEnd=Math.max(2,body.children.indexOf(arms[0].upper));const headParts=body.children.slice(2,headEnd);return {body,torso,arms,legs,shadow,headParts};
 }
-function animateHumanoid(rig,phase,amount=1){if(!rig)return;const a=clamp(Math.abs(amount),0,1),stride=.18+a*.82,legSwing=(.28+a*.66)*stride,armSwing=(.2+a*.58)*stride;rig.legs.forEach((l,i)=>{l.upper.rotation.x=Math.sin(phase+i*Math.PI)*legSwing;l.lower.rotation.x=Math.max(0,-Math.cos(phase+i*Math.PI))*(.32+a*.48)});rig.arms.forEach((arm,i)=>{arm.upper.rotation.x=Math.sin(phase+(i?Math.PI:0)+Math.PI)*armSwing;arm.lower.rotation.x=-.08+Math.max(0,Math.cos(phase+i*Math.PI))*(.16+a*.24)});rig.body.position.y=Math.abs(Math.sin(phase*2))*(.018+a*.055);if(rig.torso){rig.torso.rotation.x=-.035-a*.12;rig.torso.rotation.z=Math.sin(phase)*a*.035}else rig.body.rotation.z=Math.sin(phase)*a*.025}
+function animateHumanoid(rig,phase,amount=1){
+ if(!rig)return;
+ const a=clamp(Math.abs(amount),0,1),idle=1-a,cycle=phase;
+ const stride=.22+a*.78,legSwing=(.34+a*.72)*stride,armSwing=(.24+a*.66)*stride;
+ rig.legs.forEach((l,i)=>{
+  const p=cycle+i*Math.PI,swing=Math.sin(p),lift=Math.max(0,Math.cos(p));
+  l.upper.rotation.x=swing*legSwing;
+  l.lower.rotation.x=lift*(.24+a*.62);
+  l.upper.rotation.z=(i===0?-1:1)*(.018+a*.025)*Math.sin(p);
+ });
+ rig.arms.forEach((arm,i)=>{
+  const p=cycle+(i?Math.PI:0)+Math.PI;
+  arm.upper.rotation.x=Math.sin(p)*armSwing-(a>.72?.12:0);
+  arm.upper.rotation.z=(i===0?1:-1)*(.025+a*.035)*Math.sin(p);
+  arm.lower.rotation.x=-.12+Math.max(0,Math.cos(p))*(.2+a*.32);
+ });
+ const bob=Math.abs(Math.sin(cycle*2))*(.012+a*.065);
+ rig.body.position.y=bob+idle*(.006+Math.sin(phase*.7)*.008);
+ if(rig.torso){
+  rig.torso.rotation.x=-.025-a*.16;
+  rig.torso.rotation.z=Math.sin(cycle)*a*.045;
+  rig.torso.rotation.y=Math.sin(cycle*.5)*a*.018;
+ }
+ rig.body.rotation.z=Math.sin(cycle)*a*.025+Math.sin(phase*.8)*idle*.012;
+}
 
 
 function addInteriorFurniture(b){
@@ -185,7 +209,7 @@ function buildMarketDistrict(){const x=-75,z=5;const plaza=mesh(new THREE.PlaneG
 function buildStableDistrict(){const x=28,z=25;const wood=mat('#795333');for(const dx of [-8,8]){box(x+dx,1.2,z, .25,2.4,22,wood);for(let k=-9;k<=9;k+=3)box(x+dx,1.3,z+k,.3,2.6,.3,wood)}for(const dz of [-11,11])box(x,1.2,z+dz,16,.25,2.4,wood);const barn=group(x,0,z-15);box(0,2.2,0,13,4.4,9,mat('#a77a4e'),barn);box(0,4.55,0,14,.55,10,mat('#4d3c30'),barn);box(0,1.6,4.58,4,3.2,.2,wood,barn);for(let i=0;i<4;i++){const hay=mesh(new THREE.CylinderGeometry(.75,.75,1.2,8),mat('#c8a64d'),x-5+i*3,.7,z+5);hay.rotation.z=Math.PI/2}makeDistrictSign(x,z+14,'HORSE STABLES');makeDistrictSign(-33,62+11,'CITY HOSPITAL','#315c6d');}
 function nearestCivic(){if(interiorState)return interiorState;let best=null,d=5.0;for(const b of civicBuildings){const dp=b.doorPos||new THREE.Vector3(b.x,0,b.z+8),q=Math.hypot(player.position.x-dp.x,player.position.z-dp.z);if(q<d){d=q;best=b}}return best}
 function useCivicDoor(){if(mode!=='foot')return;if(interiorState){if(interiorState.exitPos&&player.position.distanceTo(interiorState.exitPos)>3.2){osd('Find the EXIT door to leave this building');return}showInterior(interiorState,false);mountCooldown=.4;return}const b=nearestCivic();if(!b)return;showInterior(b,true);mountCooldown=.4}
-function makePedestrian(x,z,color='#4b8da0',police=false){const g=group(x,0,z),skins=['#edc29c','#bd8969','#986449','#704b3a','#d9a47e'];const rig=makeHumanoidRig(g,{shirt:color,pants:police?'#172c45':['#303d4b','#4b5055','#27384b'][Math.floor(rand(0,3))],skin:skins[Math.floor(rand(0,skins.length))],police,style:Math.floor(rand(0,4))});const role=police?'guard':x<-60?'merchant':x<-25&&z>45?'hospital':'citizen';return {mesh:g,rig,legs:rig.legs.map(l=>l.upper),phase:rand(0,6),speed:rand(1.35,2.1),target:new THREE.Vector3(x+rand(-12,12),0,z+rand(-12,12)),home:new THREE.Vector3(x,0,z),police,react:0,kind:'walker',role,activity:Math.random(),look:0}}
+function makePedestrian(x,z,color='#4b8da0',police=false){const g=group(x,0,z),skins=['#edc29c','#bd8969','#986449','#704b3a','#d9a47e'];const rig=makeHumanoidRig(g,{shirt:color,pants:police?'#172c45':['#303d4b','#4b5055','#27384b'][Math.floor(rand(0,3))],skin:skins[Math.floor(rand(0,skins.length))],police,style:Math.floor(rand(0,4))});const role=police?'guard':x<-60?'merchant':x<-25&&z>45?'hospital':'citizen';return {mesh:g,rig,legs:rig.legs.map(l=>l.upper),phase:rand(0,6),speed:rand(1.35,2.1),target:new THREE.Vector3(x+rand(-12,12),0,z+rand(-12,12)),home:new THREE.Vector3(x,0,z),police,react:0,kind:'walker',role,activity:Math.random(),look:0,pauseTimer:rand(4,15),gesturePhase:rand(0,6),lookYaw:0}}
 function createPedestrians(){const palette=['#8a5842','#4c5b68','#b28b4f','#68724f','#765b68','#b9ad95'];for(let i=0;i<28;i++)pedestrians.push(makePedestrian(rand(-49,-18),rand(24,119),palette[i%palette.length]));for(let i=0;i<10;i++)pedestrians.push(makePedestrian(i%2?-16:17,rand(-38,48),palette[i%palette.length]))}
 function createPolice(){for(let i=0;i<3;i++){const p=makePedestrian(-22+i*8,24+i*18,'#203c5b',true);p.patrol=[new THREE.Vector3(-22+i*8,0,24+i*18),new THREE.Vector3(-18+i*8,0,52+i*15),new THREE.Vector3(-28+i*8,0,78+i*10)];p.patrolIndex=0;p.dispatch=null;policeUnits.push(p)}}
 function dispatchPolice(point){const unit=policeUnits.find(p=>!p.dispatch)||policeUnits[0];if(!unit)return;unit.dispatch=point.clone();unit.react=18;osd('POLICE RESPONDING · Traffic incident reported')}
@@ -209,7 +233,26 @@ function updatePedestrians(dt,actor){
   let pace=p.police&&p.dispatch?5.5:p.speed,avoidX=0,avoidZ=0;for(const other of pedestrians){if(other===p)continue;const ox=p.mesh.position.x-other.mesh.position.x,oz=p.mesh.position.z-other.mesh.position.z,od=Math.hypot(ox,oz);if(od>0&&od<1.05){avoidX+=ox/od*(1.05-od);avoidZ+=oz/od*(1.05-od)}}const dx=target.x-p.mesh.position.x+avoidX*1.4,dz=target.z-p.mesh.position.z+avoidZ*1.4,dist=Math.hypot(dx,dz);
   if((Math.abs(p.mesh.position.x+15)<2.5||Math.abs(p.mesh.position.x)<2.5)&&traffic.some(t=>Math.hypot(t.mesh.position.x-p.mesh.position.x,t.mesh.position.z-p.mesh.position.z)<5))pace*=.12;
   if(dist>.5){const nx=p.mesh.position.x+dx/dist*pace*dt,nz=p.mesh.position.z+dz/dist*pace*dt;if(!collides(nx,nz,.3)){p.mesh.position.x=nx;p.mesh.position.z=nz}else p.target.set(rand(-48,-17),0,rand(25,118));const desiredYaw=Math.atan2(dx,dz),yawDelta=Math.atan2(Math.sin(desiredYaw-p.mesh.rotation.y),Math.cos(desiredYaw-p.mesh.rotation.y));p.mesh.rotation.y+=yawDelta*(1-Math.exp(-7*dt))}
-  p.phase+=dt*pace*4;const nearPlayer=p.mesh.position.distanceTo(actor.position)<5;p.look=THREE.MathUtils.damp(p.look,nearPlayer?1:0,5,dt);if(p.rig.body)p.rig.body.rotation.y=Math.sin(clock.elapsedTime*1.2+p.phase)*.08*p.look;const hour=worldHour;if(!p.police&&p.role==='merchant'&&hour>=12.5&&hour<14){pace*=.08;p.rig.body.rotation.x=.08}else if(!p.police&&p.role==='citizen'&&p.activity<.22&&hour>10&&hour<18){pace*=.12;p.rig.body.rotation.x=.04}else p.rig.body.rotation.x=0;animateHumanoid(p.rig,p.phase,Math.min(1,pace/1.2));
+  const nearPlayer=p.mesh.position.distanceTo(actor.position)<5;
+  p.look=THREE.MathUtils.damp(p.look,nearPlayer?1:0,4,dt);
+  const toPlayer=Math.atan2(actor.position.x-p.mesh.position.x,actor.position.z-p.mesh.position.z)-p.mesh.rotation.y;
+  const desiredLook=nearPlayer?clamp(Math.atan2(Math.sin(toPlayer),Math.cos(toPlayer)),-.65,.65):Math.sin(clock.elapsedTime*.55+p.phase)*.08;
+  p.lookYaw=THREE.MathUtils.damp(p.lookYaw,desiredLook,3.5,dt);
+  const hour=worldHour;
+  if(!p.police&&p.kind==='walker'&&!p.dispatch){
+   p.pauseTimer-=dt;
+   if(p.pauseTimer<=0){p.pauseTimer=rand(10,24);p.gesturePhase=rand(0,6);p.chatPause=rand(.9,2.2)}
+   if(p.chatPause>0){p.chatPause-=dt;pace*=.04}
+  }
+  if(!p.police&&p.role==='merchant'&&hour>=12.5&&hour<14){pace*=.08}
+  else if(!p.police&&p.role==='citizen'&&p.activity<.22&&hour>10&&hour<18){pace*=.12}
+  if(dist>.5&&pace>.08)p.phase+=dt*pace*4;
+  animateHumanoid(p.rig,p.phase,Math.min(1,pace/1.2));
+  if(p.rig.body){
+   p.rig.body.rotation.y=p.lookYaw;
+   p.rig.body.rotation.x=p.chatPause>0?Math.sin(clock.elapsedTime*5+p.gesturePhase)*.035:.0;
+   if(p.chatPause>0){p.rig.arms[0].upper.rotation.z=THREE.MathUtils.damp(p.rig.arms[0].upper.rotation.z,.28,5,dt);p.rig.arms[1].upper.rotation.z=THREE.MathUtils.damp(p.rig.arms[1].upper.rotation.z,-.28,5,dt)}
+  }
  }
  for(const e of impactEffects){e.life-=dt;e.mesh.position.y+=dt*(e.vy||0);e.mesh.scale.multiplyScalar(1+dt*(e.smoke?1.1:3));if(e.smoke)e.mesh.material.opacity=Math.max(0,e.life*.32);if(e.life<=0){scene.remove(e.mesh);e.mesh.geometry.dispose();e.mesh.material.dispose()}}
  impactEffects=impactEffects.filter(e=>e.life>0);

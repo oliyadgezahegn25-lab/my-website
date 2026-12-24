@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>THE COUNT — Visual Quality Test</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#f4ead9;font:14px/1.45 Inter,system-ui,sans-serif}canvas{display:block}#view{position:fixed;inset:0}#panel{position:fixed;left:22px;top:20px;max-width:360px;padding:16px 18px;background:#101820d9;border:1px solid #d7bd8a55;border-radius:12px;backdrop-filter:blur(12px);box-shadow:0 12px 40px #0007}h1{font:600 17px Georgia,serif;letter-spacing:.11em;margin:0 0 7px;color:#e7c995}p{margin:5px 0;color:#d6d0c4}#status{color:#f1d49b;font-size:12px;margin-top:9px}#help{position:fixed;right:20px;bottom:18px;padding:12px 15px;border-radius:10px;background:#101820c9;border:1px solid #d7bd8a44;color:#ddd6c8;font-size:12px}#error{display:none;color:#ffb5a8;margin-top:8px;max-width:300px}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#101820;z-index:5;color:#e7c995;font:18px Georgia,serif;letter-spacing:.08em}kbd{background:#ffffff18;border:1px solid #ffffff30;border-radius:4px;padding:1px 5px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="view"></div><div id="loading">BUILDING THE MARSEILLE TEST SCENE…</div>
+<section id="panel"><h1>THE COUNT · VISUAL PROOF</h1><p>A separate quality test: a textured, rigged human model, animated locomotion and a detailed Marseille-inspired street.</p><div id="status">Loading the character model…</div><div id="error"></div></section>
+<div id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>SHIFT</kbd> run · drag mouse orbit · wheel zoom</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const root=document.querySelector('#view'), status=document.querySelector('#status'), errorBox=document.querySelector('#error');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xb9c4c5); scene.fog=new THREE.Fog(0xb9c4c5,32,105);
+const camera=new THREE.PerspectiveCamera(53,innerWidth/innerHeight,.1,220);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7)); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05; root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdce8ef,0x51402e,2.0));
+const sun=new THREE.DirectionalLight(0xffe2b5,3.1); sun.position.set(-18,28,12); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-34;sun.shadow.camera.right=34;sun.shadow.camera.top=34;sun.shadow.camera.bottom=-34; scene.add(sun);
+const mat=(c,r=.86,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const stone=mat(0xb9a58a), pale=mat(0xd2c1a6), plaster=mat(0xc9b69b), dark=mat(0x342e29), wood=mat(0x553b2b), iron=mat(0x242a2b,.48,.65), glass= new THREE.MeshStandardMaterial({color:0x253b47,roughness:.22,metalness:.45});
+function box(parent,w,h,d,material,x,y,z,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o}
+function cylinder(parent,rt,rb,h,material,x,y,z,seg=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+const ground= new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x77776d,1));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
+// Worn stone roadway and raised sidewalks
+box(scene,15,.16,90,mat(0x77746d),0,0,-8,false);
+for(const s of [-1,1]) box(scene,3.1,.28,90,mat(0xaaa08e),s*9,0,-8,false);
+const cobbleMat=[0x89847b,0x938b7f,0x77766f,0xa19889].map(c=>mat(c,1));
+for(let z=-48;z<34;z+=1.15) for(let x=-7.1;x<7.2;x+=1.12){const p=box(scene,.98,.045,1.0,cobbleMat[(Math.floor((x+z)*7)%4+4)%4],x,.105,z,false);p.rotation.y=((Math.floor(x*3+z*2)%3)-1)*.035;}
+function building(x,z,w,h,depth,variant=0){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const facade=[stone,pale,plaster][variant%3];box(g,w,h,depth,facade,0,h/2,0);
+ // cornices and base courses
+ for(let y=.55;y<h;y+=3.35) box(g,w+.22,.16,depth+.18,variant===1?dark: pale,0,y,0);
+ box(g,w+.35,.28,depth+.25,wood,0,.25,0);
+ // roof parapet, roof plane and chimneys
+ box(g,w+.3,.38,depth+.3,dark,0,h+.16,0);
+ const roof= new THREE.Mesh(new THREE.ConeGeometry(w*.77,Math.max(1.3,h*.16),4),mat(0x55463d));roof.position.set(0,h+.9,0);roof.rotation.y=Math.PI/4;roof.castShadow=true;g.add(roof);
+ for(let cx=-w*.32;cx<=w*.32;cx+=w*.64){box(g,.36,1.5,.42,mat(0x76685b),cx,h+1.35,-depth*.22);}
+ const floors=Math.max(2,Math.floor((h-1.2)/3.15)), cols=Math.max(2,Math.floor(w/2.15));
+ for(let f=0;f<floors;f++) for(let c=0;c<cols;c++){
+  const wx=-w/2+(c+.5)*w/cols, wy=1.65+f*3.12;
+  // deep-set windows, stone surround, sill, lintel
+  box(g,.98,1.62,.12,dark,wx,wy,-depth/2-.08);
+  box(g,.78,1.34,.07,glass,wx,wy,-depth/2-.16);
+  box(g,1.16,.16,.25,pale,wx,wy-.87,-depth/2-.16);
+  box(g,1.16,.16,.22,pale,wx,wy+.87,-depth/2-.16);
+  box(g,.12,1.6,.18,pale,wx-.56,wy,-depth/2-.14);box(g,.12,1.6,.18,pale,wx+.56,wy,-depth/2-.14);
+  // iron balcony rails and supports
+  if(f>0){box(g,1.3,.08,.62,iron,wx,wy-.55,-depth/2-.43);for(let q=-.56;q<=.57;q+=.19) cylinder(g,.025,.025,.48,iron,wx+q,wy-.31,-depth/2-.67,6);}
+  else {box(g,1.32,.08,.28,wood,wx,wy-.58,-depth/2-.35);}
+ }
+ // storefront
+ box(g,w*.76,1.65,.16,wood,0,1.0,-depth/2-.13);
+ box(g,w*.82,.22,.5,mat(0x7c3024),0,2.0,-depth/2-.2);
+ for(let q=-w*.25;q<=w*.26;q+=w*.5) box(g,.12,1.55,.12,iron,q,.98,-depth/2-.25);
+ return g;
+}
+building(-12,-9,9,13,8,0);building(12,-12,10,16,9,1);building(-12,13,9,11,8,2);building(12,15,10,14,9,0);
+// street lamps, barrels, crates, awnings, signboards
+for(let z=-30;z<25;z+=12) for(const x of [-8,8]){
+ cylinder(scene,.09,.12,4.2,iron,x,2.1,z,10);box(scene,.65,.12,.65,iron,x,4.15,z);box(scene,.48,.28,.48,mat(0xe6c58b),x,4.34,z);
+}
+for(const x of [-5.6,5.6]){cylinder(scene,.38,.42,.9,wood,x,.55,2,12);box(scene,.9,.8,.8,wood,x,.5,5);for(let i=0;i<4;i++)box(scene,.05,.82,.86,mat(0x76543b),x-.36+i*.24,.5,5.42);}
+for(const x of [-14,14]){const aw=box(scene,3.6,.12,2.1,mat(0x8b3d30),x,3.2,-4);aw.rotation.x=-.15;box(scene,3.6,.13,.13,wood,x,2.25,-4.9);}
+for(let i=0;i<8;i++){const x=(i%2?1:-1)*(10.5+Math.random()*1.2),z=-22+i*5.5;cylinder(scene,.18,.22,.72,mat(0x66503c),x,.38,z,10);}
+// distant skyline silhouettes
+for(let i=0;i<22;i++){const x=-45+i*4.2,z=-55-Math.random()*10,h=7+Math.random()*13;box(scene,3.8,h,4,mat(0x9a988e),x,h/2,z,false);}
+// character model: CC0 animated MakeHuman-derived GLB, hosted by Innerscene
+const MODEL='https://www.innerscene.com/api/library/relaxed-walk-sam-3d-person-animated-732f1206/download';
+let actor=null,mixer=null,walkAction=null,clock=new THREE.Clock(),keys={};let heading=0,orbit=0,distance=6.4,drag=false,lastX=0,lastY=0,camPitch=.22;
+const loader=new GLTFLoader();
+loader.load(MODEL,gltf=>{
+ actor=gltf.scene;actor.scale.setScalar(1);actor.position.set(0,0,12);actor.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide;}}});scene.add(actor);
+ mixer=new THREE.AnimationMixer(actor);if(gltf.animations?.length){walkAction=mixer.clipAction(gltf.animations[0]);walkAction.play();}
+ status.textContent='Character loaded · '+(gltf.animations?.length||0)+' embedded animation clip(s). Move with WASD; hold Shift to run.';
+ document.querySelector('#loading').style.display='none';
+},p=>{if(p.total)status.textContent='Loading character · '+Math.round(p.loaded/p.total*100)+'%';},e=>{document.querySelector('#loading').style.display='none';errorBox.style.display='block';errorBox.textContent='Character model could not load from the asset host. Check connection/CORS; the scene remains available for inspection.';status.textContent='Street scene loaded · character asset unavailable.';});
+addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();});
+addEventListener('keyup',e=>keys[e.code]=false);
+renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
+renderer.domElement.addEventListener('pointerup',()=>drag=false);
+renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;orbit-=(e.clientX-lastX)*.006;camPitch=Math.max(-.05,Math.min(.72,camPitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY;});
+renderer.domElement.addEventListener('wheel',e=>{distance=Math.max(3.2,Math.min(10,distance+e.deltaY*.006));},{passive:true});
+const target=new THREE.Vector3(),desired=new THREE.Vector3();
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);if(mixer)mixer.update(dt);
+ if(actor){let dx=0,dz=0;if(keys.KeyW||keys.ArrowUp)dz-=1;if(keys.KeyS||keys.ArrowDown)dz+=1;if(keys.KeyA||keys.ArrowLeft)dx-=1;if(keys.KeyD||keys.ArrowRight)dx+=1;const moving=dx!==0||dz!==0;const sprint=keys.ShiftLeft||keys.ShiftRight;const speed=sprint?5.4:2.3;
+ if(moving){const len=Math.hypot(dx,dz);dx/=len;dz/=len;const angle=Math.atan2(dx,dz)+orbit;const vx=Math.sin(angle),vz=Math.cos(angle);actor.position.x+=vx*speed*dt;actor.position.z+=vz*speed*dt;heading=Math.atan2(vx,vz);actor.rotation.y=THREE.MathUtils.damp(actor.rotation.y,heading,10,dt);if(walkAction)walkAction.timeScale=sprint?1.65:1;}
+ target.set(actor.position.x,1.15,actor.position.z);const a=heading+orbit;desired.set(actor.position.x+Math.sin(a)*distance*Math.cos(camPitch),1.5+distance*Math.sin(camPitch),actor.position.z+Math.cos(a)*distance*Math.cos(camPitch));camera.position.lerp(desired,1-Math.exp(-5*dt));camera.lookAt(target);
+ }
+ renderer.render(scene,camera);
+}frame();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body></html>

@@ -22,7 +22,24 @@
 <div id="error"><div class="card"><h2>3D graphics unavailable</h2><p>Your browser could not start WebGL. Try enabling hardware acceleration or opening this page in an updated Chrome or Edge browser.</p></div></div>
 <div id="debug" style="position:fixed;left:12px;bottom:12px;z-index:20;background:#071421e8;color:#fff;padding:8px 10px;border-radius:8px;font:12px monospace;max-width:95vw;pointer-events:none">3D diagnostics starting…</div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+let THREE;
+try {
+ THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (firstError) {
+ try {
+  THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+ } catch (secondError) {
+  const debug = document.getElementById('debug');
+  if (debug) debug.textContent = 'THREE.JS LOAD FAILED · ' + (secondError?.message || firstError?.message || 'CDN unavailable');
+  const errorPanel = document.getElementById('error');
+  if (errorPanel) {
+   errorPanel.style.display = 'grid';
+   const paragraph = errorPanel.querySelector('p');
+   if (paragraph) paragraph.textContent = 'The 3D engine could not load from either CDN. Check your internet connection or try again later. Details: ' + (secondError?.message || firstError?.message || 'Unknown error');
+  }
+  throw secondError;
+ }
+}
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a);
 let scene,camera,renderer,clock,player,car,horse,mode='foot',speed=0,heading=0,camYaw=0,camPitch=.32,camDist=8,coins=0,night=false,muted=false,started=false,jumpV=0,horseY=0,keys={},near='',orbMeshes=[],audioCtx,engineOsc,engineGain,waterNoise=null;
 let civicBuildings=[],interiorState=null,pedestrians=[],policeUnits=[],impactEffects=[],lastCrash=0,crashCount=0;

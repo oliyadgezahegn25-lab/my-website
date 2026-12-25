@@ -57,7 +57,7 @@
 <script>
 (function(){
  const showBootError=(label,detail)=>{const d=document.getElementById('debug');if(d)d.textContent=label+' · '+detail;const p=document.querySelector('#error p'),e=document.getElementById('error');if(e){e.style.display='grid';if(p)p.textContent=label+': '+detail}};
- window.__gameBootTimer=setTimeout(()=>{const d=document.getElementById('debug');if(d&&d.textContent==='3D diagnostics starting…')showBootError('GAME STARTUP TIMEOUT','The 3D module did not finish loading. Check the network connection, then reload.');},20000);
+ window.__gameBootTimer=setTimeout(()=>{const d=document.getElementById('debug');if(d&&!/3D WORLD READY|LOAD FAILED|INITIALIZATION FAILED|STARTUP ERROR|RENDER LOOP ERROR|JAVASCRIPT ERROR|MODULE ERROR|TIMEOUT/.test(d.textContent))showBootError('GAME STARTUP TIMEOUT','The 3D engine or world initialization did not finish within 28 seconds. Check the network connection, then reload.');},28000);
  window.addEventListener('error',e=>showBootError('JAVASCRIPT ERROR',e.message||'Unknown script error'));
  window.addEventListener('unhandledrejection',e=>showBootError('MODULE ERROR',String(e.reason||'Unknown module error')));
 })();
